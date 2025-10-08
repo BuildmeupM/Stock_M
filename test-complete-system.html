@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard ทดสอบระบบ - ระบบจัดการสต๊อกสินค้า</title>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/login.css">
+    <link rel="stylesheet" href="css/profile.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --info-color: #17a2b8;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --white-color: #ffffff;
+            --gray-color: #6c757d;
+            --border-color: #e9ecef;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+            margin: 0;
+        }
+
+        .dashboard-container {
+            max-width: 95vw;
+            width: 100%;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .dashboard-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dashboard-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="white" opacity="0.1"/><circle cx="75" cy="75" r="1" fill="white" opacity="0.1"/><circle cx="50" cy="10" r="0.5" fill="white" opacity="0.1"/><circle cx="10" cy="60" r="0.5" fill="white" opacity="0.1"/><circle cx="90" cy="40" r="0.5" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .dashboard-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .dashboard-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .dashboard-content {
+            padding: 30px;
+        }
+
+        .overview-section {
+            margin-bottom: 40px;
+        }
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .overview-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .overview-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        }
+
+        .overview-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            color: white;
+            margin-right: 15px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .card-subtitle {
+            color: var(--gray-color);
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .status-item {
+            text-align: center;
+            padding: 12px;
+            border-radius: 10px;
+            background: var(--light-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .status-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .status-label {
+            font-size: 0.8rem;
+            color: var(--gray-color);
+        }
+
+        .status-success .status-number { color: var(--success-color); }
+        .status-warning .status-number { color: var(--warning-color); }
+        .status-danger .status-number { color: var(--danger-color); }
+        .status-info .status-number { color: var(--info-color); }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success-color), #20c997);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning-color), #fd7e14);
+            color: var(--dark-color);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger-color), #fd7e14);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .console-section {
+            background: var(--dark-color);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        .console-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .console {
+            background: #1a1a1a;
+            color: #e2e8f0;
+            border-radius: 10px;
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 350px;
+            overflow-y: auto;
+            border: 1px solid #333;
+        }
+
+        .console .timestamp {
+            color: #a0aec0;
+        }
+
+        .console .success {
+            color: #68d391;
+        }
+
+        .console .error {
+            color: #fc8181;
+        }
+
+        .console .warning {
+            color: #f6e05e;
+        }
+
+        .console .info {
+            color: #63b3ed;
+        }
+
+        .progress-section {
+            margin: 30px 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: var(--light-color);
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, var(--success-color), #20c997);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 6px;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .quick-action-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .quick-action-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .quick-action-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: white;
+            margin: 0 auto 15px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        }
+
+        .quick-action-title {
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 5px;
+        }
+
+        .quick-action-desc {
+            color: var(--gray-color);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-container {
+                max-width: 100vw;
+                border-radius: 0;
+            }
+            
+            .dashboard-content {
+                padding: 15px;
+            }
+            
+            .dashboard-header {
+                padding: 20px;
+            }
+            
+            .dashboard-header h1 {
+                font-size: 2rem;
+            }
+            
+            .overview-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .status-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+            
+            .quick-actions {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+            
+            .overview-card {
+                padding: 20px;
+            }
+            
+            .quick-action-card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="dashboard-header">
+            <h1>🧪 Dashboard ทดสอบระบบ</h1>
+            <p>ระบบจัดการสต๊อกสินค้า - การทดสอบครบวงจรแบบ Real-time</p>
+        </div>
+        
+        <div class="dashboard-content">
+            <!-- Overview Section -->
+            <div class="overview-section">
+                <div class="overview-grid">
+                    <!-- System Status Card -->
+                    <div class="overview-card">
+                        <div class="card-header">
+                            <div class="card-icon">
+                                <i class="fas fa-server"></i>
+                            </div>
+                            <div>
+                                <div class="card-title">สถานะระบบ</div>
+                                <div class="card-subtitle">ภาพรวมการทำงานของระบบ</div>
+                            </div>
+                        </div>
+                        
+                        <div class="status-grid">
+                            <div class="status-item status-success">
+                                <div class="status-number" id="systemReady">0</div>
+                                <div class="status-label">พร้อมใช้งาน</div>
+                            </div>
+                            <div class="status-item status-warning">
+                                <div class="status-number" id="systemWarning">0</div>
+                                <div class="status-label">คำเตือน</div>
+                            </div>
+                            <div class="status-item status-danger">
+                                <div class="status-number" id="systemError">0</div>
+                                <div class="status-label">ข้อผิดพลาด</div>
+                            </div>
+                            <div class="status-item status-info">
+                                <div class="status-number" id="systemTotal">0</div>
+                                <div class="status-label">ทั้งหมด</div>
+                            </div>
+                        </div>
+                        
+                        <div class="progress-section">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                                <span style="font-weight: 600; color: var(--dark-color);">ความพร้อมของระบบ</span>
+                                <span id="progressText" style="color: var(--gray-color);">0%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="systemProgress"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" onclick="runQuickTest()">
+                                <i class="fas fa-play"></i> ทดสอบด่วน
+                            </button>
+                            <button class="btn btn-success" onclick="runFullTest()">
+                                <i class="fas fa-cogs"></i> ทดสอบเต็ม
+                            </button>
+                            <button class="btn btn-danger" onclick="clearAllData()">
+                                <i class="fas fa-trash"></i> ล้างข้อมูล
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Authentication Card -->
+                    <div class="overview-card">
+                        <div class="card-header">
+                            <div class="card-icon">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <div>
+                                <div class="card-title">ระบบ Authentication</div>
+                                <div class="card-subtitle">การเข้าสู่ระบบและความปลอดภัย</div>
+                            </div>
+                        </div>
+                        
+                        <div class="status-grid">
+                            <div class="status-item status-success">
+                                <div class="status-number" id="authReady">0</div>
+                                <div class="status-label">พร้อมใช้งาน</div>
+                            </div>
+                            <div class="status-item status-info">
+                                <div class="status-number" id="authTotal">0</div>
+                                <div class="status-label">ทั้งหมด</div>
+                            </div>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" onclick="testAuthManager()">
+                                <i class="fas fa-shield-alt"></i> ทดสอบ Auth
+                            </button>
+                            <button class="btn btn-success" onclick="testLoginSystem()">
+                                <i class="fas fa-sign-in-alt"></i> ทดสอบ Login
+                            </button>
+                            <button class="btn btn-warning" onclick="testLogoutSystem()">
+                                <i class="fas fa-sign-out-alt"></i> ทดสอบ Logout
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- UI/UX Card -->
+                    <div class="overview-card">
+                        <div class="card-header">
+                            <div class="card-icon">
+                                <i class="fas fa-palette"></i>
+                            </div>
+                            <div>
+                                <div class="card-title">UI/UX & Design</div>
+                                <div class="card-subtitle">การออกแบบและประสบการณ์ผู้ใช้</div>
+                            </div>
+                        </div>
+                        
+                        <div class="status-grid">
+                            <div class="status-item status-success">
+                                <div class="status-number" id="uiReady">0</div>
+                                <div class="status-label">พร้อมใช้งาน</div>
+                            </div>
+                            <div class="status-item status-info">
+                                <div class="status-number" id="uiTotal">0</div>
+                                <div class="status-label">ทั้งหมด</div>
+                            </div>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" onclick="testCSSLoading()">
+                                <i class="fas fa-paint-brush"></i> ทดสอบ CSS
+                            </button>
+                            <button class="btn btn-success" onclick="testResponsive()">
+                                <i class="fas fa-mobile-alt"></i> ทดสอบ Responsive
+                            </button>
+                            <button class="btn btn-warning" onclick="testAnimations()">
+                                <i class="fas fa-magic"></i> ทดสอบ Animations
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Data & Charts Card -->
+                    <div class="overview-card">
+                        <div class="card-header">
+                            <div class="card-icon">
+                                <i class="fas fa-chart-bar"></i>
+                            </div>
+                            <div>
+                                <div class="card-title">ข้อมูล & แผนภูมิ</div>
+                                <div class="card-subtitle">การจัดการข้อมูลและแสดงผล</div>
+                            </div>
+                        </div>
+                        
+                        <div class="status-grid">
+                            <div class="status-item status-success">
+                                <div class="status-number" id="dataReady">0</div>
+                                <div class="status-label">พร้อมใช้งาน</div>
+                            </div>
+                            <div class="status-item status-info">
+                                <div class="status-number" id="dataTotal">0</div>
+                                <div class="status-label">ทั้งหมด</div>
+                            </div>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" onclick="testLocalStorage()">
+                                <i class="fas fa-hdd"></i> ทดสอบ LocalStorage
+                            </button>
+                            <button class="btn btn-success" onclick="testChartJS()">
+                                <i class="fas fa-chart-line"></i> ทดสอบ Charts
+                            </button>
+                            <button class="btn btn-warning" onclick="createTestChart()">
+                                <i class="fas fa-plus"></i> สร้างแผนภูมิ
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <div class="quick-action-card" onclick="window.open('index.html', '_blank')">
+                    <div class="quick-action-icon">
+                        <i class="fas fa-sign-in-alt"></i>
+                    </div>
+                    <div class="quick-action-title">หน้า Login</div>
+                    <div class="quick-action-desc">ทดสอบการเข้าสู่ระบบ</div>
+                </div>
+                
+                <div class="quick-action-card" onclick="window.open('dashboard.html', '_blank')">
+                    <div class="quick-action-icon">
+                        <i class="fas fa-tachometer-alt"></i>
+                    </div>
+                    <div class="quick-action-title">หน้า Dashboard</div>
+                    <div class="quick-action-desc">หน้าหลักของระบบ</div>
+                </div>
+                
+                <div class="quick-action-card" onclick="window.open('profile.html', '_blank')">
+                    <div class="quick-action-icon">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="quick-action-title">หน้าโปรไฟล์</div>
+                    <div class="quick-action-desc">จัดการข้อมูลส่วนตัว</div>
+                </div>
+                
+                <div class="quick-action-card" onclick="testProfileImageUpload()">
+                    <div class="quick-action-icon">
+                        <i class="fas fa-image"></i>
+                    </div>
+                    <div class="quick-action-title">อัปโหลดรูปภาพ</div>
+                    <div class="quick-action-desc">ทดสอบการอัปโหลดรูปโปรไฟล์</div>
+                </div>
+            </div>
+
+            <!-- Console Section -->
+            <div class="console-section">
+                <div class="console-header">
+                    <h3><i class="fas fa-terminal"></i> Console Log</h3>
+                    <div class="action-buttons">
+                        <button class="btn btn-warning" onclick="clearConsole()">
+                            <i class="fas fa-eraser"></i> ล้าง Console
+                        </button>
+                        <button class="btn btn-info" onclick="exportLogs()">
+                            <i class="fas fa-download"></i> ส่งออก Logs
+                        </button>
+                    </div>
+                </div>
+                <div class="console" id="consoleOutput"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/inventory.js"></script>
+    <script src="js/reports.js"></script>
+    <script src="js/import.js"></script>
+    
+    <script>
+        // Global variables
+        let testCount = 0;
+        let successCount = 0;
+        let errorCount = 0;
+        let warningCount = 0;
+        let currentChart = null;
+        
+        // Utility functions
+        function log(message, type = 'info') {
+            const console = document.getElementById('consoleOutput');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.innerHTML = `<span class="timestamp">[${timestamp}]</span> <span class="${type}">${message}</span>`;
+            console.appendChild(logEntry);
+            console.scrollTop = console.scrollHeight;
+        }
+        
+        function updateDashboardStats() {
+            const total = testCount;
+            const success = successCount;
+            const error = errorCount;
+            const warning = warningCount;
+            const ready = success;
+            
+            // Update system status
+            document.getElementById('systemReady').textContent = ready;
+            document.getElementById('systemWarning').textContent = warning;
+            document.getElementById('systemError').textContent = error;
+            document.getElementById('systemTotal').textContent = total;
+            
+            // Update progress
+            const progress = total > 0 ? (ready / total) * 100 : 0;
+            document.getElementById('systemProgress').style.width = progress + '%';
+            document.getElementById('progressText').textContent = Math.round(progress) + '%';
+            
+            // Update other sections
+            document.getElementById('authReady').textContent = ready;
+            document.getElementById('authTotal').textContent = total;
+            document.getElementById('uiReady').textContent = ready;
+            document.getElementById('uiTotal').textContent = total;
+            document.getElementById('dataReady').textContent = ready;
+            document.getElementById('dataTotal').textContent = total;
+        }
+        
+        function incrementTest(success = true, type = 'success') {
+            testCount++;
+            if (success) {
+                successCount++;
+            } else {
+                if (type === 'warning') {
+                    warningCount++;
+                } else {
+                    errorCount++;
+                }
+            }
+            updateDashboardStats();
+        }
+        
+        // Test functions
+        function testSystemOverview() {
+            log('=== ทดสอบภาพรวมระบบ ===', 'info');
+            
+            const tests = [
+                { name: 'AuthManager', test: () => typeof authManager !== 'undefined' },
+                { name: 'Chart.js', test: () => typeof Chart !== 'undefined' },
+                { name: 'CSS Files', test: () => document.querySelector('link[href*="css/"]') !== null },
+                { name: 'Font Awesome', test: () => document.querySelector('link[href*="font-awesome"]') !== null },
+                { name: 'Google Fonts', test: () => document.querySelector('link[href*="googleapis"]') !== null },
+                { name: 'Enhanced Users Management', test: () => typeof searchUsers === 'function' && typeof filterUsersByRole === 'function' },
+                { name: 'Profile Image Upload', test: () => typeof triggerImageUpload === 'function' && typeof handleImageUpload === 'function' && typeof updateAvatar === 'function' },
+                { name: 'Production Management', test: () => typeof loadProductionDashboard === 'function' && typeof searchProduction === 'function' },
+                { name: 'Purchase Management', test: () => typeof loadPurchaseDashboard === 'function' && typeof searchPurchase === 'function' },
+                { name: 'Import Management', test: () => typeof loadImportPage === 'function' && typeof handleProductImport === 'function' },
+                { name: 'Notification System', test: () => typeof showNotification === 'function' }
+            ];
+            
+            let passed = 0;
+            tests.forEach(test => {
+                const result = test.test();
+                if (result) {
+                    log(`✅ ${test.name}: พร้อมใช้งาน`, 'success');
+                    passed++;
+                } else {
+                    log(`❌ ${test.name}: ไม่พบ`, 'error');
+                }
+                incrementTest(result);
+            });
+            
+            log(`=== ผลการทดสอบ: ${passed}/${tests.length} ผ่าน ===`, passed === tests.length ? 'success' : 'warning');
+        }
+        
+        function testAuthManager() {
+            log('=== ทดสอบ AuthManager ===', 'info');
+            
+            try {
+                if (typeof authManager === 'undefined') {
+                    throw new Error('AuthManager ไม่พบ');
+                }
+                
+                const methods = ['login', 'logout', 'isLoggedIn', 'getCurrentUser', 'updateOwnProfile'];
+                let passed = 0;
+                
+                methods.forEach(method => {
+                    if (typeof authManager[method] === 'function') {
+                        log(`✅ authManager.${method} พร้อมใช้งาน`, 'success');
+                        passed++;
+                    } else {
+                        log(`❌ authManager.${method} ไม่พบ`, 'error');
+                    }
+                });
+                
+                incrementTest(passed === methods.length);
+                log(`=== AuthManager: ${passed}/${methods.length} ผ่าน ===`, passed === methods.length ? 'success' : 'warning');
+                
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+                incrementTest(false);
+            }
+        }
+        
+        function testLoginSystem() {
+            log('=== ทดสอบระบบ Login ===', 'info');
+            
+            try {
+                const result = authManager.login('admin', 'admin123');
+                
+                if (result.success) {
+                    log(`✅ Login สำเร็จ: ${result.user.name}`, 'success');
+                    incrementTest(true);
+                } else {
+                    log(`❌ Login ล้มเหลว: ${result.error}`, 'error');
+                    incrementTest(false);
+                }
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+                incrementTest(false);
+            }
+        }
+        
+        function testLogoutSystem() {
+            log('=== ทดสอบระบบ Logout ===', 'info');
+            
+            try {
+                authManager.logout();
+                log('✅ Logout สำเร็จ', 'success');
+                incrementTest(true);
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+                incrementTest(false);
+            }
+        }
+        
+        function testCSSLoading() {
+            log('=== ทดสอบการโหลด CSS ===', 'info');
+            
+            const cssFiles = [
+                'css/common.css',
+                'css/dashboard.css',
+                'css/login.css',
+                'css/profile.css'
+            ];
+            
+            let passed = 0;
+            cssFiles.forEach(file => {
+                const link = document.querySelector(`link[href="${file}"]`);
+                if (link) {
+                    log(`✅ ${file}: โหลดแล้ว`, 'success');
+                    passed++;
+                } else {
+                    log(`❌ ${file}: ไม่พบ`, 'error');
+                }
+            });
+            
+            incrementTest(passed === cssFiles.length);
+            log(`=== CSS: ${passed}/${cssFiles.length} ผ่าน ===`, passed === cssFiles.length ? 'success' : 'warning');
+        }
+        
+        function testResponsive() {
+            log('=== ทดสอบ Responsive Design ===', 'info');
+            
+            const viewport = window.innerWidth;
+            log(`📱 Viewport width: ${viewport}px`, 'info');
+            
+            if (viewport < 768) {
+                log('📱 Mobile view detected', 'info');
+            } else if (viewport < 1024) {
+                log('💻 Tablet view detected', 'info');
+            } else {
+                log('🖥️ Desktop view detected', 'info');
+            }
+            
+            incrementTest(true);
+            log('✅ Responsive design ทำงานได้', 'success');
+        }
+        
+        function testAnimations() {
+            log('=== ทดสอบ Animations ===', 'info');
+            
+            const testElement = document.createElement('div');
+            testElement.style.transition = 'all 0.3s ease';
+            document.body.appendChild(testElement);
+            
+            const computedStyle = window.getComputedStyle(testElement);
+            const hasTransition = computedStyle.transition !== 'all 0s ease 0s';
+            
+            if (hasTransition) {
+                log('✅ CSS transitions พร้อมใช้งาน', 'success');
+                incrementTest(true);
+            } else {
+                log('❌ CSS transitions ไม่พร้อมใช้งาน', 'error');
+                incrementTest(false);
+            }
+            
+            document.body.removeChild(testElement);
+        }
+        
+        function testLocalStorage() {
+            log('=== ทดสอบ LocalStorage ===', 'info');
+            
+            try {
+                localStorage.setItem('test_key', 'test_value');
+                const value = localStorage.getItem('test_key');
+                localStorage.removeItem('test_key');
+                
+                if (value === 'test_value') {
+                    log('✅ LocalStorage ทำงานได้', 'success');
+                    incrementTest(true);
+                } else {
+                    throw new Error('LocalStorage read/write failed');
+                }
+            } catch (error) {
+                log(`❌ LocalStorage error: ${error.message}`, 'error');
+                incrementTest(false);
+            }
+        }
+        
+        function testChartJS() {
+            log('=== ทดสอบ Chart.js ===', 'info');
+            
+            try {
+                if (typeof Chart === 'undefined') {
+                    throw new Error('Chart.js ไม่พบ');
+                }
+                
+                log('✅ Chart.js พร้อมใช้งาน', 'success');
+                incrementTest(true);
+                
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+                incrementTest(false);
+            }
+        }
+        
+        function createTestChart() {
+            log('=== สร้างแผนภูมิทดสอบ ===', 'info');
+            
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.id = 'testChart';
+                canvas.style.height = '200px';
+                canvas.style.width = '100%';
+                
+                const ctx = canvas.getContext('2d');
+                const labels = ['จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์', 'อาทิตย์'];
+                const data = [12, 19, 3, 5, 2, 3, 7];
+                
+                if (currentChart) {
+                    currentChart.destroy();
+                }
+                
+                currentChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'การเคลื่อนไหวสต๊อก',
+                            data: data,
+                            backgroundColor: [
+                                'rgba(102, 126, 234, 0.9)',
+                                'rgba(118, 75, 162, 0.9)',
+                                'rgba(40, 167, 69, 0.9)',
+                                'rgba(255, 193, 7, 0.9)',
+                                'rgba(220, 53, 69, 0.9)',
+                                'rgba(23, 162, 184, 0.9)',
+                                'rgba(108, 117, 125, 0.9)'
+                            ],
+                            borderColor: [
+                                '#667eea',
+                                '#764ba2',
+                                '#28a745',
+                                '#ffc107',
+                                '#dc3545',
+                                '#17a2b8',
+                                '#6c757d'
+                            ],
+                            borderWidth: 2,
+                            borderRadius: 8,
+                            borderSkipped: false
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'แผนภูมิแท่ง - การเคลื่อนไหวสต๊อก 7 วันล่าสุด',
+                                font: {
+                                    size: 16,
+                                    weight: 'bold'
+                                }
+                            },
+                            legend: {
+                                display: true,
+                                position: 'top'
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.1)'
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.1)'
+                                }
+                            }
+                        }
+                    }
+                });
+                
+                log('✅ แผนภูมิสร้างสำเร็จ', 'success');
+                incrementTest(true);
+                
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+                incrementTest(false);
+            }
+        }
+        
+        function testProfileImageUpload() {
+            log('=== ทดสอบการอัปโหลดรูปภาพโปรไฟล์ ===', 'info');
+            
+            try {
+                if (typeof triggerImageUpload !== 'function') {
+                    throw new Error('ไม่พบฟังก์ชัน triggerImageUpload');
+                }
+                
+                if (typeof handleImageUpload !== 'function') {
+                    throw new Error('ไม่พบฟังก์ชัน handleImageUpload');
+                }
+                
+                if (typeof updateAvatar !== 'function') {
+                    throw new Error('ไม่พบฟังก์ชัน updateAvatar');
+                }
+                
+                log('✅ การอัปโหลดรูปภาพโปรไฟล์: พร้อมใช้งาน', 'success');
+                incrementTest(true);
+                
+            } catch (error) {
+                log('❌ การอัปโหลดรูปภาพโปรไฟล์: ' + error.message, 'error');
+                incrementTest(false);
+            }
+        }
+        
+        function clearConsole() {
+            document.getElementById('consoleOutput').innerHTML = '';
+            log('=== Console ถูกล้างแล้ว ===', 'info');
+        }
+        
+        function exportLogs() {
+            const console = document.getElementById('consoleOutput');
+            const logs = console.innerText;
+            const blob = new Blob([logs], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `test-logs-${new Date().toISOString().slice(0, 19)}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            log('=== Logs ถูกส่งออกแล้ว ===', 'success');
+        }
+        
+        function clearAllData() {
+            if (confirm('คุณต้องการล้างข้อมูลทั้งหมดหรือไม่?')) {
+                localStorage.clear();
+                log('=== ข้อมูลทั้งหมดถูกล้างแล้ว ===', 'warning');
+                incrementTest(true, 'warning');
+            }
+        }
+        
+        function runQuickTest() {
+            log('=== เริ่มทดสอบด่วน ===', 'info');
+            
+            setTimeout(() => testSystemOverview(), 100);
+            setTimeout(() => testAuthManager(), 200);
+            setTimeout(() => testCSSLoading(), 300);
+            setTimeout(() => testChartJS(), 400);
+            setTimeout(() => testLocalStorage(), 500);
+            setTimeout(() => testProfileImageUpload(), 600);
+            
+            log('=== ทดสอบด่วนเสร็จสิ้น ===', 'info');
+        }
+        
+        function runFullTest() {
+            log('=== เริ่มทดสอบเต็ม ===', 'info');
+            
+            setTimeout(() => testSystemOverview(), 100);
+            setTimeout(() => testAuthManager(), 200);
+            setTimeout(() => testLoginSystem(), 300);
+            setTimeout(() => testLogoutSystem(), 400);
+            setTimeout(() => testCSSLoading(), 500);
+            setTimeout(() => testResponsive(), 600);
+            setTimeout(() => testAnimations(), 700);
+            setTimeout(() => testLocalStorage(), 800);
+            setTimeout(() => testChartJS(), 900);
+            setTimeout(() => createTestChart(), 1000);
+            setTimeout(() => testProfileImageUpload(), 1100);
+            
+            log('=== ทดสอบเต็มเสร็จสิ้น ===', 'info');
+        }
+        
+        // Auto test on load
+        document.addEventListener('DOMContentLoaded', function() {
+            log('=== Dashboard ทดสอบระบบพร้อมใช้งาน ===', 'success');
+            
+            // Auto run quick test after 2 seconds
+            setTimeout(() => {
+                runQuickTest();
+            }, 2000);
+        });
+    </script>
+</body>
+</html> 

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - StockPro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+        
+        .header {
+            background: #ff6b35;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .user-info {
+            background: white;
+            margin: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .dashboard-content {
+            background: white;
+            margin: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            border-left: 4px solid #ff6b35;
+        }
+        
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #ff6b35;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .btn {
+            background: #ff6b35;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin: 5px;
+        }
+        
+        .btn:hover {
+            background: #e55a2b;
+        }
+        
+        .logout-btn {
+            background: #dc3545;
+        }
+        
+        .logout-btn:hover {
+            background: #c82333;
+        }
+        
+        .log-area {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📦 StockPro Dashboard</h1>
+        <p>ระบบจัดการสต๊อกสินค้า</p>
+    </div>
+    
+    <div class="user-info">
+        <h3>ข้อมูลผู้ใช้</h3>
+        <p><strong>ชื่อ:</strong> <span id="userName">กำลังโหลด...</span></p>
+        <p><strong>ตำแหน่ง:</strong> <span id="userRole">กำลังโหลด...</span></p>
+        <p><strong>สถานะ:</strong> <span id="loginStatus">กำลังตรวจสอบ...</span></p>
+        
+        <div style="margin-top: 15px;">
+            <a href="index.html" class="btn">กลับไปหน้า Login</a>
+            <button onclick="logout()" class="btn logout-btn">ออกจากระบบ</button>
+        </div>
+    </div>
+    
+    <div class="dashboard-content">
+        <h3>ภาพรวมระบบ</h3>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="totalProducts">-</div>
+                <div class="stat-label">สินค้าทั้งหมด</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalValue">-</div>
+                <div class="stat-label">มูลค่าสต๊อก</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="lowStock">-</div>
+                <div class="stat-label">สินค้าใกล้หมด</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="todayMovements">-</div>
+                <div class="stat-label">การเคลื่อนไหววันนี้</div>
+            </div>
+        </div>
+        
+        <div style="margin-top: 20px;">
+            <a href="dashboard.html" class="btn">ไปหน้า Dashboard หลัก</a>
+            <a href="profile.html" class="btn">โปรไฟล์</a>
+        </div>
+    </div>
+    
+    <div class="log-area" id="logArea">
+        <strong>Log:</strong><br>
+        <span id="logContent"></span>
+    </div>
+
+    <script>
+        let logContent = '';
+        
+        function log(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            logContent += `[${timestamp}] ${message}\n`;
+            document.getElementById('logContent').textContent = logContent;
+            document.getElementById('logArea').scrollTop = document.getElementById('logArea').scrollHeight;
+        }
+        
+        function logout() {
+            log('Logging out...');
+            sessionStorage.removeItem('currentUser');
+            window.location.href = 'index.html';
+        }
+        
+        // Check authentication on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            log('=== Simple Dashboard Loaded ===');
+            
+            // Check session storage
+            const sessionUser = sessionStorage.getItem('currentUser');
+            log(`Session user: ${sessionUser ? 'Found' : 'Not found'}`);
+            
+            if (sessionUser) {
+                try {
+                    const userData = JSON.parse(sessionUser);
+                    log(`User data: ${JSON.stringify(userData)}`);
+                    
+                    // Update UI
+                    document.getElementById('userName').textContent = userData.name || 'ไม่ระบุ';
+                    document.getElementById('userRole').textContent = userData.role || 'ไม่ระบุ';
+                    document.getElementById('loginStatus').textContent = 'เข้าสู่ระบบแล้ว';
+                    document.getElementById('loginStatus').style.color = '#28a745';
+                    
+                    log('User authenticated successfully');
+                    
+                    // Load dashboard data
+                    loadDashboardData();
+                    
+                } catch (error) {
+                    log(`Error parsing user data: ${error.message}`);
+                    document.getElementById('loginStatus').textContent = 'ข้อมูลผู้ใช้ไม่ถูกต้อง';
+                    document.getElementById('loginStatus').style.color = '#dc3545';
+                }
+            } else {
+                log('No session found, redirecting to login');
+                document.getElementById('loginStatus').textContent = 'ไม่ได้เข้าสู่ระบบ';
+                document.getElementById('loginStatus').style.color = '#dc3545';
+                
+                // Redirect to login after 3 seconds
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 3000);
+            }
+        });
+        
+        async function loadDashboardData() {
+            log('Loading dashboard data...');
+            
+            try {
+                // Load products
+                const productsResponse = await fetch('/stockpro/api/products.php?action=list');
+                const productsData = await productsResponse.json();
+                
+                log(`API Response: ${JSON.stringify(productsData)}`);
+                
+                if (productsData.success) {
+                    // Handle different API response structures
+                    let products = [];
+                    
+                    if (productsData.data && productsData.data.products) {
+                        // New structure: data.products
+                        products = productsData.data.products || [];
+                        log(`Using data.products structure, found ${products.length} products`);
+                    } else if (Array.isArray(productsData.data)) {
+                        // Old structure: data is array
+                        products = productsData.data;
+                        log(`Using data array structure, found ${products.length} products`);
+                    } else {
+                        log(`Unknown data structure: ${JSON.stringify(productsData.data)}`);
+                        document.getElementById('totalProducts').textContent = '0';
+                        document.getElementById('totalValue').textContent = '฿0';
+                        document.getElementById('lowStock').textContent = '0';
+                        return;
+                    }
+                    
+                    // Check if products is an array
+                    if (!Array.isArray(products)) {
+                        log(`Products data is not an array: ${typeof products}`);
+                        document.getElementById('totalProducts').textContent = '0';
+                        document.getElementById('totalValue').textContent = '฿0';
+                        document.getElementById('lowStock').textContent = '0';
+                        return;
+                    }
+                    
+                    document.getElementById('totalProducts').textContent = products.length;
+                    
+                    // Calculate total value
+                    const totalValue = products.reduce((sum, product) => {
+                        const quantity = parseFloat(product.quantity) || 0;
+                        const price = parseFloat(product.price) || 0;
+                        return sum + (quantity * price);
+                    }, 0);
+                    document.getElementById('totalValue').textContent = `฿${totalValue.toLocaleString()}`;
+                    
+                    // Count low stock items
+                    const lowStockCount = products.filter(product => {
+                        const quantity = parseFloat(product.quantity) || 0;
+                        const minQuantity = parseFloat(product.min_quantity) || 0;
+                        return quantity <= minQuantity;
+                    }).length;
+                    document.getElementById('lowStock').textContent = lowStockCount;
+                    
+                    log(`Loaded ${products.length} products, total value: ฿${totalValue.toLocaleString()}`);
+                } else {
+                    log(`Failed to load products: ${productsData.message}`);
+                    document.getElementById('totalProducts').textContent = '0';
+                    document.getElementById('totalValue').textContent = '฿0';
+                    document.getElementById('lowStock').textContent = '0';
+                }
+                
+                // Set today movements to 0 for now
+                document.getElementById('todayMovements').textContent = '0';
+                
+            } catch (error) {
+                log(`Error loading dashboard data: ${error.message}`);
+                document.getElementById('totalProducts').textContent = 'Error';
+                document.getElementById('totalValue').textContent = 'Error';
+                document.getElementById('lowStock').textContent = 'Error';
+                document.getElementById('todayMovements').textContent = 'Error';
+            }
+        }
+    </script>
+</body>
+</html> 

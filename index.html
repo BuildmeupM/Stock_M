@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เข้าสู่ระบบ - ระบบจัดการสต๊อกสินค้า</title>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/login.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-logo">
+                <i class="fas fa-boxes"></i>
+            <h1>StockPro</h1>
+            <p>ระบบจัดการสต๊อกสินค้า</p>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+        <div class="success-message" id="successMessage"></div>
+        
+        <form class="login-form" id="loginForm">
+                    <div class="form-group">
+                <label for="username">ชื่อผู้ใช้</label>
+                <input type="text" id="username" name="username" placeholder="กรอกชื่อผู้ใช้" required>
+            </div>
+
+                    <div class="form-group">
+                <label for="password">รหัสผ่าน</label>
+                <input type="password" id="password" name="password" placeholder="กรอกรหัสผ่าน" required>
+            </div>
+
+            <button type="submit" class="login-btn" id="loginBtn">
+                            <i class="fas fa-sign-in-alt"></i> เข้าสู่ระบบ
+                        </button>
+        </form>
+        
+                    <div class="demo-accounts">
+            <h4>📋 บัญชีทดสอบ:</h4>
+                        <div class="demo-account">
+                <strong>ผู้ดูแลระบบ:</strong> admin / admin123
+                        </div>
+                        <div class="demo-account">
+                            <strong>ฝ่ายขาย:</strong> sales1 / sales123
+                        </div>
+                        <div class="demo-account">
+                            <strong>ฝ่ายจัดซื้อ:</strong> purchase1 / purchase123
+                        </div>
+                        <div class="demo-account">
+                            <strong>ฝ่ายผลิต:</strong> production1 / production123
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async function() {
+            console.log('=== Login Page Loaded ===');
+            
+            const loginForm = document.getElementById('loginForm');
+            const loginBtn = document.getElementById('loginBtn');
+            const errorMessage = document.getElementById('errorMessage');
+            const successMessage = document.getElementById('successMessage');
+            
+            // Initialize auth manager
+            const authManager = new AuthManager();
+            
+            // Check if user is already logged in (with error handling)
+            try {
+                console.log('Checking if user is already logged in...');
+                const isLoggedIn = await authManager.isLoggedIn();
+                console.log('isLoggedIn result:', isLoggedIn);
+                
+                if (isLoggedIn) {
+                    console.log('User already logged in, redirecting to dashboard');
+                    redirectToDashboard();
+                    return;
+                } else {
+                    console.log('User not logged in, showing login form');
+                }
+            } catch (error) {
+                console.error('Error checking login status:', error);
+                console.log('Proceeding with login form due to error');
+                // Continue with login form even if check fails
+            }
+            
+            // Handle form submission
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                performLogin();
+            });
+            
+            // Handle Enter key
+            document.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    performLogin();
+                }
+            });
+            
+            async function performLogin() {
+                const username = document.getElementById('username').value.trim();
+                const password = document.getElementById('password').value.trim();
+                
+                console.log('=== Login Attempt ===');
+                console.log('Username:', username);
+                console.log('Password:', password);
+                
+                // Validate input
+                if (!username || !password) {
+                    console.log('Validation failed: Empty username or password');
+                    showError('กรุณากรอกชื่อผู้ใช้และรหัสผ่าน');
+                    return;
+                }
+                
+                console.log('Validation passed, proceeding with login...');
+                
+                // Disable button and show loading
+                loginBtn.disabled = true;
+                loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> กำลังเข้าสู่ระบบ...';
+                
+                // Clear previous messages
+                hideMessages();
+                
+                try {
+                    console.log('Calling authManager.login...');
+                    // Attempt login using async method
+                    const result = await authManager.login(username, password);
+                    
+                    console.log('Login result:', result);
+                    
+                    if (result.success) {
+                        console.log('Login successful!');
+                        console.log('User data:', result.user);
+                        showSuccess(`เข้าสู่ระบบสำเร็จ! ยินดีต้อนรับ ${result.user.name}`);
+                        
+                        // Redirect to dashboard immediately
+                        console.log('About to redirect to dashboard...');
+                        redirectToDashboard();
+                        
+                        // Add manual redirect button if automatic fails
+                        setTimeout(() => {
+                            if (window.location.pathname.includes('index.html')) {
+                                console.log('Automatic redirect failed, showing manual button');
+                                alert('Redirect failed! Click the button below to go to dashboard.');
+                                const manualBtn = document.createElement('button');
+                                manualBtn.textContent = 'คลิกที่นี่เพื่อไปยัง Dashboard';
+                                manualBtn.style.cssText = 'background: #ff6b35; color: white; padding: 10px 20px; border: none; border-radius: 4px; margin-top: 10px; cursor: pointer;';
+                                manualBtn.onclick = () => {
+                                    console.log('Manual redirect clicked');
+                                    window.location.href = 'dashboard.html';
+                                };
+                                document.querySelector('.login-form').appendChild(manualBtn);
+                            }
+                        }, 3000);
+                    } else {
+                        console.log('Login failed:', result.message);
+                        showError(result.message || 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
+                        resetLoginButton();
+                    }
+                } catch (error) {
+                    console.error('Login error:', error);
+                    alert('Login error: ' + error.message);
+                    showError('เกิดข้อผิดพลาดในการเข้าสู่ระบบ: ' + error.message);
+                    resetLoginButton();
+                }
+            }
+            
+            function redirectToDashboard() {
+                // Redirect to dashboard page
+                console.log('=== Redirect Function Called ===');
+                console.log('Current location:', window.location.href);
+                console.log('Executing redirect to dashboard.html');
+                try {
+                    // Try multiple redirect methods
+                    console.log('Method 1: window.location.href');
+                    window.location.href = 'dashboard.html';
+                    
+                    // If still on same page after 1 second, try other methods
+                    setTimeout(() => {
+                        if (window.location.pathname.includes('index.html')) {
+                            console.log('Method 1 failed, trying Method 2: window.location.replace');
+                            window.location.replace('dashboard.html');
+                        }
+                    }, 1000);
+                    
+                    setTimeout(() => {
+                        if (window.location.pathname.includes('index.html')) {
+                            console.log('Method 2 failed, trying Method 3: window.location.assign');
+                            window.location.assign('dashboard.html');
+                        }
+                    }, 2000);
+                    
+                } catch (error) {
+                    console.error('Redirect error:', error);
+                    alert('Redirect error: ' + error.message);
+                    // Final fallback
+                    window.location.replace('dashboard.html');
+                }
+            }
+            
+            function showError(message) {
+                errorMessage.textContent = message;
+                errorMessage.style.display = 'block';
+                successMessage.style.display = 'none';
+            }
+            
+            function showSuccess(message) {
+                successMessage.textContent = message;
+                successMessage.style.display = 'block';
+                errorMessage.style.display = 'none';
+            }
+            
+            function hideMessages() {
+                errorMessage.style.display = 'none';
+                successMessage.style.display = 'none';
+            }
+            
+            function resetLoginButton() {
+                loginBtn.disabled = false;
+                loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> เข้าสู่ระบบ';
+            }
+        });
+    </script>
+</body>
+</html>

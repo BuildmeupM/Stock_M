@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ทดสอบ Login และ Submenu</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .test-container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .test-button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .test-button:hover {
+            background: #0056b3;
+        }
+        .log-output {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 10px 0;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .status {
+            padding: 5px 10px;
+            border-radius: 3px;
+            margin: 5px;
+            font-weight: bold;
+        }
+        .status.success { background: #d4edda; color: #155724; }
+        .status.error { background: #f8d7da; color: #721c24; }
+        .status.info { background: #d1ecf1; color: #0c5460; }
+        
+        /* Test specific styles */
+        .test-app-container {
+            display: flex;
+            height: 600px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .test-page {
+            display: none;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        
+        .test-page.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Test App Structure -->
+    <div class="test-app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-boxes"></i>
+                    <span>StockPro</span>
+                </div>
+                <button class="sidebar-toggle" id="sidebarToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+
+            <div class="sidebar-menu">
+                <div class="menu-section">
+                    <h3>เมนูหลัก</h3>
+                    <ul>
+                        <li class="menu-item active" data-page="dashboard">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>แดชบอร์ด</span>
+                        </li>
+                        <li class="menu-item" data-page="products">
+                            <i class="fas fa-box"></i>
+                            <span>สินค้า</span>
+                            <i class="fas fa-chevron-right submenu-arrow"></i>
+                        </li>
+                        <li class="submenu">
+                            <ul>
+                                <li data-page="product-list">รายการสินค้า</li>
+                                <li data-page="add-product">เพิ่มสินค้า</li>
+                                <li data-page="categories">หมวดหมู่</li>
+                            </ul>
+                        </li>
+                        <li class="menu-item" data-page="inventory">
+                            <i class="fas fa-warehouse"></i>
+                            <span>สต๊อก</span>
+                            <i class="fas fa-chevron-right submenu-arrow"></i>
+                        </li>
+                        <li class="submenu">
+                            <ul>
+                                <li data-page="stock-in">รับสินค้าเข้า</li>
+                                <li data-page="stock-out">เบิกสินค้าออก</li>
+                                <li data-page="stock-transfer">โอนสินค้า</li>
+                                <li data-page="stock-adjustment">ปรับสต๊อก</li>
+                            </ul>
+                        </li>
+                        <li class="menu-item" data-page="reports">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>รายงาน</span>
+                            <i class="fas fa-chevron-right submenu-arrow"></i>
+                        </li>
+                        <li class="submenu">
+                            <ul>
+                                <li data-page="stock-report">รายงานสต๊อก</li>
+                                <li data-page="movement-report">รายงานการเคลื่อนไหว</li>
+                                <li data-page="fifo-report">รายงาน FIFO</li>
+                                <li data-page="value-report">รายงานมูลค่า</li>
+                            </ul>
+                        </li>
+                        <li class="menu-item" data-page="users">
+                            <i class="fas fa-users"></i>
+                            <span>ผู้ใช้งาน</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-left">
+                    <h1 id="pageTitle">แดชบอร์ด</h1>
+                </div>
+                <div class="header-right">
+                    <div class="search-box">
+                        <input type="text" placeholder="ค้นหาสินค้า...">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <div class="user-menu">
+                        <div class="user-avatar">
+                            <span>A</span>
+                        </div>
+                        <span>ผู้ดูแลระบบ</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <!-- Dashboard Page -->
+                <div class="page test-page active" id="dashboardPage">
+                    <h2>แดชบอร์ด</h2>
+                    <p>ยินดีต้อนรับสู่ระบบจัดการสต๊อกสินค้า</p>
+                </div>
+
+                <!-- Products Page -->
+                <div class="page test-page" id="productsPage">
+                    <h2>หน้าสินค้า</h2>
+                    <p>เนื้อหาหน้าสินค้า</p>
+                </div>
+
+                <!-- Reports Page -->
+                <div class="page test-page" id="reportsPage">
+                    <h2>หน้ารายงาน</h2>
+                    <p>เนื้อหาหน้ารายงาน</p>
+                </div>
+
+                <!-- Users Page -->
+                <div class="page test-page" id="usersPage">
+                    <h2>หน้าผู้ใช้งาน</h2>
+                    <p>เนื้อหาหน้าผู้ใช้งาน</p>
+                </div>
+
+                <!-- Other Pages -->
+                <div class="page test-page" id="product-listPage">
+                    <h2>รายการสินค้า</h2>
+                    <p>เนื้อหารายการสินค้า</p>
+                </div>
+
+                <div class="page test-page" id="add-productPage">
+                    <h2>เพิ่มสินค้า</h2>
+                    <p>เนื้อหาเพิ่มสินค้า</p>
+                </div>
+
+                <div class="page test-page" id="categoriesPage">
+                    <h2>หมวดหมู่</h2>
+                    <p>เนื้อหาหมวดหมู่</p>
+                </div>
+
+                <div class="page test-page" id="inventoryPage">
+                    <h2>สต๊อก</h2>
+                    <p>เนื้อหาสต๊อก</p>
+                </div>
+
+                <div class="page test-page" id="stock-inPage">
+                    <h2>รับสินค้าเข้า</h2>
+                    <p>เนื้อหารับสินค้าเข้า</p>
+                </div>
+
+                <div class="page test-page" id="stock-outPage">
+                    <h2>เบิกสินค้าออก</h2>
+                    <p>เนื้อหาเบิกสินค้าออก</p>
+                </div>
+
+                <div class="page test-page" id="stock-transferPage">
+                    <h2>โอนสินค้า</h2>
+                    <p>เนื้อหาโอนสินค้า</p>
+                </div>
+
+                <div class="page test-page" id="stock-adjustmentPage">
+                    <h2>ปรับสต๊อก</h2>
+                    <p>เนื้อหาปรับสต๊อก</p>
+                </div>
+
+                <div class="page test-page" id="stock-reportPage">
+                    <h2>รายงานสต๊อก</h2>
+                    <p>เนื้อหารายงานสต๊อก</p>
+                </div>
+
+                <div class="page test-page" id="movement-reportPage">
+                    <h2>รายงานการเคลื่อนไหว</h2>
+                    <p>เนื้อหารายงานการเคลื่อนไหว</p>
+                </div>
+
+                <div class="page test-page" id="fifo-reportPage">
+                    <h2>รายงาน FIFO</h2>
+                    <p>เนื้อหารายงาน FIFO</p>
+                </div>
+
+                <div class="page test-page" id="value-reportPage">
+                    <h2>รายงานมูลค่า</h2>
+                    <p>เนื้อหารายงานมูลค่า</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>เข้าสู่ระบบ</h3>
+                <button class="modal-close" onclick="closeModal('loginModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="login-form">
+                    <div class="form-group">
+                        <label>ชื่อผู้ใช้</label>
+                        <input type="text" id="loginUsername" placeholder="กรอกชื่อผู้ใช้" onkeypress="handleLoginKeyPress(event)">
+                    </div>
+                    <div class="form-group">
+                        <label>รหัสผ่าน</label>
+                        <input type="password" id="loginPassword" placeholder="กรอกรหัสผ่าน" onkeypress="handleLoginKeyPress(event)">
+                    </div>
+                    <div class="login-actions">
+                        <button class="btn btn-primary" onclick="performLogin()">
+                            <i class="fas fa-sign-in-alt"></i> เข้าสู่ระบบ
+                        </button>
+                    </div>
+                    <div class="demo-accounts">
+                        <h4>บัญชีทดสอบ:</h4>
+                        <div class="demo-account">
+                            <strong>แอดมิน:</strong> admin / admin123
+                        </div>
+                        <div class="demo-account">
+                            <strong>ฝ่ายขาย:</strong> sales1 / sales123
+                        </div>
+                        <div class="demo-account">
+                            <strong>ฝ่ายจัดซื้อ:</strong> purchase1 / purchase123
+                        </div>
+                        <div class="demo-account">
+                            <strong>ฝ่ายผลิต:</strong> production1 / production123
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Test Controls -->
+    <div class="test-container">
+        <h1>🧪 ทดสอบ Login และ Submenu</h1>
+        
+        <div class="test-section">
+            <h3>🔐 ทดสอบ Login</h3>
+            <div id="loginStatus"></div>
+            <button class="test-button" onclick="testLogin()">ทดสอบ Login</button>
+            <button class="test-button" onclick="testLogout()">ทดสอบ Logout</button>
+            <button class="test-button" onclick="showLoginModal()">แสดง Login Modal</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>📋 ทดสอบ Submenu</h3>
+            <div id="submenuStatus"></div>
+            <button class="test-button" onclick="testSubmenuToggle()">ทดสอบ Submenu Toggle</button>
+            <button class="test-button" onclick="testMenuClicks()">ทดสอบ Menu Clicks</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>🎯 ทดสอบ Navigation</h3>
+            <div id="navigationStatus"></div>
+            <button class="test-button" onclick="testNavigation()">ทดสอบ Navigation</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>📝 Log Output</h3>
+            <div class="log-output" id="logOutput"></div>
+            <button class="test-button" onclick="clearLog()">ล้าง Log</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>🚀 ทดสอบระบบเต็ม</h3>
+            <button class="test-button" onclick="runFullTest()">ทดสอบระบบเต็ม</button>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+    
+    <script>
+        // Test Functions
+        function log(message, type = 'info') {
+            const logOutput = document.getElementById('logOutput');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.innerHTML = `<span style="color: #666;">[${timestamp}]</span> ${message}`;
+            logOutput.appendChild(logEntry);
+            logOutput.scrollTop = logOutput.scrollHeight;
+            console.log(message);
+        }
+        
+        function addStatus(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            const status = document.createElement('div');
+            status.className = `status ${type}`;
+            status.textContent = message;
+            element.appendChild(status);
+        }
+        
+        function clearStatus(elementId) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = '';
+        }
+        
+        function testLogin() {
+            clearStatus('loginStatus');
+            log('=== ทดสอบ Login ===');
+            
+            try {
+                // Test login modal
+                if (typeof showLoginModal === 'function') {
+                    showLoginModal();
+                    addStatus('loginStatus', '✅ Login modal แสดงแล้ว', 'success');
+                    log('✅ Login modal แสดงแล้ว');
+                } else {
+                    addStatus('loginStatus', '❌ showLoginModal ไม่พบ', 'error');
+                    log('❌ showLoginModal ไม่พบ');
+                }
+                
+                // Test authManager
+                if (typeof authManager !== 'undefined') {
+                    addStatus('loginStatus', '✅ authManager พบ', 'success');
+                    log('✅ authManager พบ');
+                    
+                    const isLoggedIn = authManager.isLoggedIn();
+                    addStatus('loginStatus', `📊 Login status: ${isLoggedIn}`, 'info');
+                    log(`📊 Login status: ${isLoggedIn}`);
+                } else {
+                    addStatus('loginStatus', '❌ authManager ไม่พบ', 'error');
+                    log('❌ authManager ไม่พบ');
+                }
+            } catch (error) {
+                addStatus('loginStatus', `❌ Error: ${error.message}`, 'error');
+                log(`❌ Error: ${error.message}`);
+            }
+        }
+        
+        function testLogout() {
+            clearStatus('loginStatus');
+            log('=== ทดสอบ Logout ===');
+            
+            try {
+                if (typeof performLogout === 'function') {
+                    performLogout();
+                    addStatus('loginStatus', '✅ Logout ทำงานได้', 'success');
+                    log('✅ Logout ทำงานได้');
+                } else {
+                    addStatus('loginStatus', '❌ performLogout ไม่พบ', 'error');
+                    log('❌ performLogout ไม่พบ');
+                }
+            } catch (error) {
+                addStatus('loginStatus', `❌ Error: ${error.message}`, 'error');
+                log(`❌ Error: ${error.message}`);
+            }
+        }
+        
+        function testSubmenuToggle() {
+            clearStatus('submenuStatus');
+            log('=== ทดสอบ Submenu Toggle ===');
+            
+            try {
+                const menuItems = document.querySelectorAll('.menu-item');
+                log(`พบ menu items: ${menuItems.length} รายการ`);
+                
+                menuItems.forEach((item, index) => {
+                    const page = item.getAttribute('data-page');
+                    const submenu = item.nextElementSibling;
+                    
+                    if (submenu && submenu.classList.contains('submenu')) {
+                        log(`ทดสอบ submenu สำหรับ: ${page}`);
+                        
+                        // Test toggle
+                        item.click();
+                        
+                        const isActive = submenu.classList.contains('active');
+                        addStatus('submenuStatus', `✅ ${page}: ${isActive ? 'เปิด' : 'ปิด'}`, 'success');
+                        log(`✅ ${page}: ${isActive ? 'เปิด' : 'ปิด'}`);
+                        
+                        // Test arrow rotation
+                        const arrow = item.querySelector('.submenu-arrow');
+                        if (arrow) {
+                            const rotation = arrow.style.transform;
+                            log(`Arrow rotation: ${rotation}`);
+                        }
+                    }
+                });
+            } catch (error) {
+                addStatus('submenuStatus', `❌ Error: ${error.message}`, 'error');
+                log(`❌ Error: ${error.message}`);
+            }
+        }
+        
+        function testMenuClicks() {
+            clearStatus('submenuStatus');
+            log('=== ทดสอบ Menu Clicks ===');
+            
+            try {
+                // Test submenu items
+                const submenuItems = document.querySelectorAll('.submenu li');
+                log(`พบ submenu items: ${submenuItems.length} รายการ`);
+                
+                submenuItems.forEach((item, index) => {
+                    const page = item.getAttribute('data-page');
+                    log(`ทดสอบ submenu item: ${page}`);
+                    
+                    // Simulate click
+                    item.click();
+                    addStatus('submenuStatus', `✅ Clicked: ${page}`, 'success');
+                });
+                
+            } catch (error) {
+                addStatus('submenuStatus', `❌ Error: ${error.message}`, 'error');
+                log(`❌ Error: ${error.message}`);
+            }
+        }
+        
+        function testNavigation() {
+            clearStatus('navigationStatus');
+            log('=== ทดสอบ Navigation ===');
+            
+            try {
+                if (typeof navigateToPage === 'function') {
+                    const testPages = ['dashboard', 'products', 'reports', 'users'];
+                    
+                    testPages.forEach(page => {
+                        navigateToPage(page);
+                        addStatus('navigationStatus', `✅ navigateToPage('${page}') ทำงานได้`, 'success');
+                        log(`✅ navigateToPage('${page}') ทำงานได้`);
+                    });
+                } else {
+                    addStatus('navigationStatus', '❌ navigateToPage ไม่พบ', 'error');
+                    log('❌ navigateToPage ไม่พบ');
+                }
+            } catch (error) {
+                addStatus('navigationStatus', `❌ Error: ${error.message}`, 'error');
+                log(`❌ Error: ${error.message}`);
+            }
+        }
+        
+        function clearLog() {
+            document.getElementById('logOutput').innerHTML = '';
+        }
+        
+        function runFullTest() {
+            log('=== เริ่มทดสอบระบบเต็ม ===');
+            
+            // Run all tests
+            setTimeout(() => testLogin(), 100);
+            setTimeout(() => testSubmenuToggle(), 200);
+            setTimeout(() => testMenuClicks(), 300);
+            setTimeout(() => testNavigation(), 400);
+            
+            log('=== ทดสอบระบบเต็มเสร็จสิ้น ===');
+        }
+        
+        // Auto-run basic checks on load
+        document.addEventListener('DOMContentLoaded', function() {
+            log('=== เริ่มทดสอบ Login และ Submenu ===');
+            
+            // Check if authManager is available
+            if (typeof authManager === 'undefined') {
+                log('❌ AuthManager not loaded!');
+                return;
+            }
+            
+            // Check if user is logged in
+            if (!authManager.isLoggedIn()) {
+                log('User not logged in, showing login modal');
+                setTimeout(() => showLoginModal(), 500);
+            } else {
+                log('User is logged in');
+            }
+        });
+    </script>
+</body>
+</html> 

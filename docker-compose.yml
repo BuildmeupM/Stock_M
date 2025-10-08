@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15
+    container_name: stockpro_db
+    environment:
+      POSTGRES_DB: stock_management
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: admin123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database_schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+    networks:
+      - stockpro_network
+
+  # PHP Application
+  app:
+    build: .
+    container_name: stockpro_app
+    ports:
+      - "8080:80"
+    depends_on:
+      - postgres
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 57558
+      DB_NAME: stock_management
+      DB_USER: postgres
+      DB_PASS: admin123
+      APP_ENV: development
+      DOCKER_ENV: true
+    volumes:
+      - .:/var/www/html
+      - ./uploads:/var/www/html/uploads
+    networks:
+      - stockpro_network
+
+  # phpPgAdmin (Optional - for database management)
+  phppgadmin:
+    image: dpage/pgadmin4
+    container_name: stockpro_pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@stockpro.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+    networks:
+      - stockpro_network
+
+volumes:
+  postgres_data:
+
+networks:
+  stockpro_network:
+    driver: bridge 

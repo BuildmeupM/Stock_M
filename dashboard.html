@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบจัดการสต๊อกสินค้า</title>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-boxes"></i>
+                <span>StockPro</span>
+            </div>
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <div class="sidebar-menu">
+            <div class="menu-section">
+                <h3>เมนูหลัก</h3>
+                <ul>
+                    <li class="menu-item active" data-page="dashboard">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>แดชบอร์ด</span>
+                    </li>
+                    <li class="menu-item" data-page="products">
+                        <i class="fas fa-box"></i>
+                        <span>สินค้า</span>
+                        <i class="fas fa-chevron-right submenu-arrow"></i>
+                    </li>
+                    <li class="submenu">
+                        <ul>
+                            <li data-page="product-list">รายการสินค้า</li>
+                            <li data-page="add-product">เพิ่มสินค้า</li>
+                            <li data-page="categories">หมวดหมู่</li>
+                        </ul>
+                    </li>
+                    <li class="menu-item" data-page="inventory">
+                        <i class="fas fa-warehouse"></i>
+                        <span>สต๊อก</span>
+                        <i class="fas fa-chevron-right submenu-arrow"></i>
+                    </li>
+                    <li class="submenu">
+                        <ul>
+                            <li data-page="stock-in">รับสินค้าเข้า</li>
+                            <li data-page="stock-out">เบิกสินค้าออก</li>
+                            <li data-page="stock-transfer">โอนสินค้า</li>
+                            <li data-page="stock-adjustment">ปรับสต๊อก</li>
+                        </ul>
+                    </li>
+                    <li class="menu-item" data-page="reports">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>รายงาน</span>
+                        <i class="fas fa-chevron-right submenu-arrow"></i>
+                    </li>
+                    <li class="submenu">
+                        <ul>
+                            <li data-page="stock-report">รายงานสต๊อก</li>
+                            <li data-page="movement-report">รายงานการเคลื่อนไหว</li>
+                            <li data-page="fifo-report">รายงาน FIFO</li>
+                            <li data-page="value-report">รายงานมูลค่า</li>
+                        </ul>
+                    </li>
+                    <li class="menu-item" data-page="import">
+                        <i class="fas fa-file-import"></i>
+                        <span>นำเข้าข้อมูล</span>
+                    </li>
+                    <li class="menu-item" data-page="production">
+                        <i class="fas fa-industry"></i>
+                        <span>การผลิต</span>
+                    </li>
+                    <li class="menu-item" data-page="purchase">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span>การจัดซื้อ</span>
+                    </li>
+                    <li class="menu-item" data-page="bundle-sales">
+                        <i class="fas fa-box-open"></i>
+                        <span>ขายเป็นชุด</span>
+                    </li>
+                    <li class="menu-item" data-page="users">
+                        <i class="fas fa-users"></i>
+                        <span>ผู้ใช้งาน</span>
+                    </li>
+                    <li class="menu-item" data-page="settings">
+                        <i class="fas fa-cog"></i>
+                        <span>ตั้งค่า</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+        <!-- Top Header -->
+        <header class="top-header">
+            <div class="header-left">
+                <h1 id="pageTitle">แดชบอร์ด</h1>
+                <p id="pageDescription">ภาพรวมระบบจัดการสต๊อกสินค้า</p>
+            </div>
+            <div class="header-right">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="ค้นหา...">
+                </div>
+                <div class="user-menu" id="userMenu">
+                    <div class="user-avatar">
+                        <span>U</span>
+                    </div>
+                    <span id="userName">ผู้ดูแลระบบ</span>
+                    <i class="fas fa-chevron-down"></i>
+                    <div class="user-dropdown">
+                        <div class="dropdown-item" onclick="goToProfile()">
+                            <i class="fas fa-user"></i>
+                            <span>โปรไฟล์</span>
+                        </div>
+                        <div class="dropdown-item">
+                            <i class="fas fa-cog"></i>
+                            <span>ตั้งค่า</span>
+                        </div>
+                        <div class="dropdown-separator"></div>
+                        <div class="dropdown-item" onclick="performLogout()">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>ออกจากระบบ</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Page Content -->
+        <div class="page-content" id="pageContent">
+            <!-- Dashboard Page -->
+            <div class="page active" id="dashboard">
+                <div class="dashboard-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-box"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>สินค้าทั้งหมด</h3>
+                            <p class="stat-number" id="totalProducts">0</p>
+                            <span class="stat-change positive">+5% จากเดือนที่แล้ว</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-warehouse"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>มูลค่าสต๊อก</h3>
+                            <p class="stat-number" id="totalValue">฿0</p>
+                            <span class="stat-change positive">+12% จากเดือนที่แล้ว</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>สินค้าใกล้หมด</h3>
+                            <p class="stat-number" id="lowStock">0</p>
+                            <span class="stat-change negative">+3 รายการ</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>การเคลื่อนไหววันนี้</h3>
+                            <p class="stat-number" id="todayMovements">0</p>
+                            <span class="stat-change positive">+8% จากเมื่อวาน</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-charts">
+                    <div class="chart-container">
+                        <h3>การเคลื่อนไหวสต๊อก 7 วันล่าสุด</h3>
+                        <canvas id="stockChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>สินค้าขายดี Top 5</h3>
+                        <div class="top-products" id="topProducts">
+                            <!-- จะถูกเติมด้วย JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Page -->
+            <div class="page" id="products">
+                <div class="page-header">
+                    <div class="header-left">
+                        <p>จัดการข้อมูลสินค้าทั้งหมดในระบบ</p>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" onclick="showAddProductModal()">
+                            <i class="fas fa-plus"></i> เพิ่มสินค้าใหม่
+                        </button>
+                    </div>
+                </div>
+                <div class="products-grid" id="productsGrid">
+                    <!-- จะถูกเติมด้วย JavaScript -->
+                </div>
+            </div>
+
+            <!-- Stock In Page -->
+            <div class="page" id="stock-in">
+                <div class="page-header">
+                    <div class="header-left">
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary" onclick="importStockIn()">
+                            <i class="fas fa-file-import"></i> นำเข้าจากไฟล์
+                        </button>
+                        <button class="btn btn-primary" onclick="showStockInModal()">
+                            <i class="fas fa-plus"></i> รับสินค้าใหม่
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Stock In Stats -->
+                <div class="stock-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-arrow-down"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="totalStockIn">0</div>
+                            <div class="stat-label">การรับสินค้าทั้งหมด</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-day"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="todayStockIn">0</div>
+                            <div class="stat-label">รับสินค้าวันนี้</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="monthlyStockIn">฿0</div>
+                            <div class="stat-label">มูลค่าการรับเดือนนี้</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="lastStockIn">-</div>
+                            <div class="stat-label">รับสินค้าล่าสุด</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stock-container">
+                    <div class="stock-form-card">
+                        <div class="form-header">
+                            <h3><i class="fas fa-edit"></i> ฟอร์มรับสินค้า</h3>
+                        </div>
+                        <div class="stock-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label><i class="fas fa-barcode"></i> รหัสสินค้า</label>
+                                    <input type="text" id="stockInProductCode" placeholder="กรอกรหัสสินค้า">
+                                </div>
+                                <div class="form-group">
+                                    <label><i class="fas fa-sort-numeric-up"></i> จำนวน</label>
+                                    <input type="number" id="stockInQuantity" placeholder="จำนวน">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label><i class="fas fa-tag"></i> ราคาต่อหน่วย</label>
+                                    <input type="number" id="stockInPrice" placeholder="ราคา">
+                                </div>
+                                <div class="form-group">
+                                    <label><i class="fas fa-calendar"></i> วันที่รับ</label>
+                                    <input type="date" id="stockInDate">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-comment"></i> หมายเหตุ</label>
+                                <textarea id="stockInNote" placeholder="หมายเหตุ"></textarea>
+                            </div>
+                            <div class="form-actions">
+                                <button class="btn btn-primary" onclick="processStockIn()">
+                                    <i class="fas fa-save"></i> บันทึกการรับสินค้า
+                                </button>
+                                <button class="btn btn-secondary" onclick="clearStockInForm()">
+                                    <i class="fas fa-eraser"></i> ล้างฟอร์ม
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stock Out Page -->
+            <div class="page" id="stock-out">
+                <div class="page-header">
+                    <div class="header-left">
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary" onclick="importStockOut()">
+                            <i class="fas fa-file-import"></i> นำเข้าจากไฟล์
+                        </button>
+                        <button class="btn btn-primary" onclick="showStockOutModal()">
+                            <i class="fas fa-minus"></i> เบิกสินค้าใหม่
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Stock Out Stats -->
+                <div class="stock-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-arrow-up"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="totalStockOut">0</div>
+                            <div class="stat-label">การเบิกสินค้าทั้งหมด</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-day"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="todayStockOut">0</div>
+                            <div class="stat-label">เบิกสินค้าวันนี้</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="monthlyStockOut">฿0</div>
+                            <div class="stat-label">มูลค่าการเบิกเดือนนี้</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="lastStockOut">-</div>
+                            <div class="stat-label">เบิกสินค้าล่าสุด</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stock-container">
+                    <div class="stock-form-card">
+                        <div class="form-header">
+                            <h3><i class="fas fa-edit"></i> ฟอร์มเบิกสินค้า</h3>
+                        </div>
+                        <div class="stock-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label><i class="fas fa-barcode"></i> รหัสสินค้า</label>
+                                    <input type="text" id="stockOutProductCode" placeholder="กรอกรหัสสินค้า">
+                                </div>
+                                <div class="form-group">
+                                    <label><i class="fas fa-sort-numeric-down"></i> จำนวน</label>
+                                    <input type="number" id="stockOutQuantity" placeholder="จำนวน">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label><i class="fas fa-tag"></i> ราคาขายต่อหน่วย</label>
+                                    <input type="number" id="stockOutPrice" placeholder="ราคา">
+                                </div>
+                                <div class="form-group">
+                                    <label><i class="fas fa-calendar"></i> วันที่เบิก</label>
+                                    <input type="date" id="stockOutDate">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-comment"></i> หมายเหตุ</label>
+                                <textarea id="stockOutNote" placeholder="หมายเหตุ"></textarea>
+                            </div>
+                            <div class="form-actions">
+                                <button class="btn btn-primary" onclick="processStockOut()">
+                                    <i class="fas fa-save"></i> บันทึกการเบิกสินค้า
+                                </button>
+                                <button class="btn btn-secondary" onclick="clearStockOutForm()">
+                                    <i class="fas fa-eraser"></i> ล้างฟอร์ม
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Page -->
+            <div class="page" id="reports">
+                <div class="page-header">
+                    <div class="header-left">
+                        <p>ดูรายงานและสถิติต่างๆ ของระบบ</p>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary" onclick="exportReport()">
+                            <i class="fas fa-download"></i> ส่งออกรายงาน
+                        </button>
+                    </div>
+                </div>
+                <div class="reports-grid">
+                    <div class="report-card" onclick="showStockReport()">
+                        <i class="fas fa-boxes"></i>
+                        <h3>รายงานสต๊อก</h3>
+                        <p>ดูสถานะสต๊อกสินค้าทั้งหมด</p>
+                    </div>
+                    <div class="report-card" onclick="showMovementReport()">
+                        <i class="fas fa-exchange-alt"></i>
+                        <h3>รายงานการเคลื่อนไหว</h3>
+                        <p>ติดตามการรับ-เบิกสินค้า</p>
+                    </div>
+                    <div class="report-card" onclick="showFifoReport()">
+                        <i class="fas fa-sort-amount-down"></i>
+                        <h3>รายงาน FIFO</h3>
+                        <p>วิเคราะห์ตามหลัก FIFO</p>
+                    </div>
+                    <div class="report-card" onclick="showValueReport()">
+                        <i class="fas fa-dollar-sign"></i>
+                        <h3>รายงานมูลค่า</h3>
+                        <p>มูลค่าสต๊อกสินค้า</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Import Page -->
+            <div class="page" id="import">
+                <div class="page-header">
+                    <div class="header-left">
+                        <p>นำเข้าข้อมูลจากไฟล์ Excel หรือ CSV</p>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary" onclick="downloadTemplate()">
+                            <i class="fas fa-download"></i> ดาวน์โหลดเทมเพลต
+                        </button>
+                        <button class="btn btn-primary" onclick="showImportHistory()">
+                            <i class="fas fa-history"></i> ประวัติการนำเข้า
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Import Stats -->
+                <div class="import-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-file-upload"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="totalImports">0</div>
+                            <div class="stat-label">การนำเข้าทั้งหมด</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="successfulImports">0</div>
+                            <div class="stat-label">นำเข้าสำเร็จ</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="failedImports">0</div>
+                            <div class="stat-label">นำเข้าล้มเหลว</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="lastImport">-</div>
+                            <div class="stat-label">นำเข้าล่าสุด</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="import-container">
+                    <div class="import-section">
+                        <div class="import-card">
+                            <div class="import-card-header">
+                                <i class="fas fa-box"></i>
+                                <h3>นำเข้าสินค้า</h3>
+                            </div>
+                            <p>อัปโหลดไฟล์ Excel หรือ CSV เพื่อนำเข้าข้อมูลสินค้า</p>
+                            <div class="import-actions">
+                                <input type="file" id="productImport" accept=".xlsx,.csv" style="display: none;" onchange="handleProductImport(this)">
+                                <button class="btn btn-primary" onclick="document.getElementById('productImport').click()">
+                                    <i class="fas fa-upload"></i> เลือกไฟล์
+                                </button>
+                                <button class="btn btn-secondary" onclick="previewProductImport()">
+                                    <i class="fas fa-eye"></i> ดูตัวอย่าง
+                                </button>
+                            </div>
+                            <div class="import-progress" id="productImportProgress" style="display: none;">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="productImportProgressFill"></div>
+                                </div>
+                                <span class="progress-text" id="productImportProgressText">0%</span>
+                            </div>
+                        </div>
+                        
+                        <div class="import-card">
+                            <div class="import-card-header">
+                                <i class="fas fa-arrow-down"></i>
+                                <h3>นำเข้าการรับสินค้า</h3>
+                            </div>
+                            <p>อัปโหลดไฟล์เพื่อนำเข้าข้อมูลการรับสินค้า</p>
+                            <div class="import-actions">
+                                <input type="file" id="stockInImport" accept=".xlsx,.csv" style="display: none;" onchange="handleStockInImport(this)">
+                                <button class="btn btn-primary" onclick="document.getElementById('stockInImport').click()">
+                                    <i class="fas fa-upload"></i> เลือกไฟล์
+                                </button>
+                                <button class="btn btn-secondary" onclick="previewStockInImport()">
+                                    <i class="fas fa-eye"></i> ดูตัวอย่าง
+                                </button>
+                            </div>
+                            <div class="import-progress" id="stockInImportProgress" style="display: none;">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="stockInImportProgressFill"></div>
+                                </div>
+                                <span class="progress-text" id="stockInImportProgressText">0%</span>
+                            </div>
+                        </div>
+                        
+                        <div class="import-card">
+                            <div class="import-card-header">
+                                <i class="fas fa-arrow-up"></i>
+                                <h3>นำเข้าการเบิกสินค้า</h3>
+                            </div>
+                            <p>อัปโหลดไฟล์เพื่อนำเข้าข้อมูลการเบิกสินค้า</p>
+                            <div class="import-actions">
+                                <input type="file" id="stockOutImport" accept=".xlsx,.csv" style="display: none;" onchange="handleStockOutImport(this)">
+                                <button class="btn btn-primary" onclick="document.getElementById('stockOutImport').click()">
+                                    <i class="fas fa-upload"></i> เลือกไฟล์
+                                </button>
+                                <button class="btn btn-secondary" onclick="previewStockOutImport()">
+                                    <i class="fas fa-eye"></i> ดูตัวอย่าง
+                                </button>
+                            </div>
+                            <div class="import-progress" id="stockOutImportProgress" style="display: none;">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="stockOutImportProgressFill"></div>
+                                </div>
+                                <span class="progress-text" id="stockOutImportProgressText">0%</span>
+                            </div>
+                        </div>
+                        
+                        <div class="import-card">
+                            <div class="import-card-header">
+                                <i class="fas fa-users"></i>
+                                <h3>นำเข้าผู้ใช้</h3>
+                            </div>
+                            <p>อัปโหลดไฟล์เพื่อนำเข้าข้อมูลผู้ใช้ระบบ</p>
+                            <div class="import-actions">
+                                <input type="file" id="userImport" accept=".xlsx,.csv" style="display: none;" onchange="handleUserImport(this)">
+                                <button class="btn btn-primary" onclick="document.getElementById('userImport').click()">
+                                    <i class="fas fa-upload"></i> เลือกไฟล์
+                                </button>
+                                <button class="btn btn-secondary" onclick="previewUserImport()">
+                                    <i class="fas fa-eye"></i> ดูตัวอย่าง
+                                </button>
+                            </div>
+                            <div class="import-progress" id="userImportProgress" style="display: none;">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="userImportProgressFill"></div>
+                                </div>
+                                <span class="progress-text" id="userImportProgressText">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Page -->
+            <div class="page" id="settings">
+                <div class="page-header">
+                    <div class="header-left">
+                        <p>จัดการการตั้งค่าระบบและค่าต่างๆ</p>
+                    </div>
+                </div>
+                <div class="settings-section">
+                    <div class="setting-card">
+                        <h3>ตั้งค่าสต๊อก</h3>
+                        <div class="form-group">
+                            <label>ระบบการจัดการสต๊อก</label>
+                            <select id="stockMethod">
+                                <option value="fifo">FIFO (First In, First Out)</option>
+                                <option value="lifo">LIFO (Last In, First Out)</option>
+                                <option value="average">Average Cost</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>ระดับสินค้าใกล้หมด (จำนวน)</label>
+                            <input type="number" id="lowStockThreshold" value="10">
+                        </div>
+                        <button class="btn btn-primary" onclick="saveSettings()">บันทึกการตั้งค่า</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Management Page -->
+            <div class="page" id="users">
+                <div class="page-header">
+                    <div class="header-left">
+                        <p>จัดการข้อมูลผู้ใช้งานระบบทั้งหมด</p>
+                    </div>
+                    <div class="header-actions">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="userSearch" placeholder="ค้นหาผู้ใช้..." onkeyup="searchUsers(this.value)">
+                        </div>
+                        <div class="filter-dropdown">
+                            <select id="roleFilter" onchange="filterUsersByRole()">
+                                <option value="">ทุกบทบาท</option>
+                                <option value="admin">ผู้ดูแลระบบ</option>
+                                <option value="sales">ฝ่ายขาย</option>
+                                <option value="purchase">ฝ่ายจัดซื้อ</option>
+                                <option value="production">ฝ่ายผลิต</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" onclick="showAddUserModal()">
+                            <i class="fas fa-user-plus"></i> เพิ่มผู้ใช้ใหม่
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Users Stats -->
+                <div class="users-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="totalUsers">0</div>
+                            <div class="stat-label">ผู้ใช้ทั้งหมด</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-user-check"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="activeUsers">0</div>
+                            <div class="stat-label">ผู้ใช้ที่ใช้งาน</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-user-clock"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="onlineUsers">0</div>
+                            <div class="stat-label">ผู้ใช้ออนไลน์</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-user-shield"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="adminUsers">0</div>
+                            <div class="stat-label">ผู้ดูแลระบบ</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="users-container">
+                    <div class="users-grid" id="usersGrid">
+                        <!-- จะถูกเติมด้วย JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Production Management Page -->
+            <div class="page" id="production">
+                <div class="page-header">
+                    <div class="header-left">
+                        <p>จัดการแผนการผลิต คำสั่งผลิต และวัตถุดิบ</p>
+                    </div>
+                    <div class="header-actions">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="productionSearch" placeholder="ค้นหาคำสั่งผลิต..." onkeyup="searchProduction(this.value)">
+                        </div>
+                        <div class="filter-dropdown">
+                            <select id="productionStatusFilter" onchange="filterProductionByStatus()">
+                                <option value="">ทุกสถานะ</option>
+                                <option value="pending">รอดำเนินการ</option>
+                                <option value="processing">กำลังผลิต</option>
+                                <option value="completed">เสร็จสิ้น</option>
+                                <option value="cancelled">ยกเลิก</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-secondary" onclick="showProductionPlanModal()">
+                            <i class="fas fa-calendar-plus"></i> แผนการผลิต
+                        </button>
+                        <button class="btn btn-primary" onclick="showProductionOrderModal()">
+                            <i class="fas fa-industry"></i> สั่งผลิตใหม่
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Production Stats -->
+                <div class="production-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-cogs"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="activeProduction">0</div>
+                            <div class="stat-label">งานผลิตที่กำลังดำเนินการ</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-box"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="completedProduction">0</div>
+                            <div class="stat-label">สินค้าที่ผลิตเสร็จแล้ว</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="lowMaterials">0</div>
+                            <div class="stat-label">วัตถุดิบใกล้หมด</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="productionEfficiency">0%</div>
+                            <div class="stat-label">ประสิทธิภาพการผลิต</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="production-container">
+                    <div class="production-content">
+                        <div class="production-orders">
+                            <div class="section-header">
+                                <h3><i class="fas fa-list"></i> คำสั่งผลิตล่าสุด</h3>
+                                <div class="section-actions">
+                                    <button class="btn btn-sm" onclick="refreshProductionOrders()">
+                                        <i class="fas fa-sync-alt"></i> รีเฟรช
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="orders-list" id="productionOrdersList">
+                                <!-- จะถูกเติมด้วย JavaScript -->
+                            </div>
+                        </div>
+                        <div class="materials-status">
+                            <div class="section-header">
+                                <h3><i class="fas fa-boxes"></i> สถานะวัตถุดิบ</h3>
+                                <div class="section-actions">
+                                    <button class="btn btn-sm" onclick="refreshMaterials()">
+                                        <i class="fas fa-sync-alt"></i> รีเฟรช
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="materials-list" id="materialsList">
+                                <!-- จะถูกเติมด้วย JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bundle Sales Page -->
+            <div class="page" id="bundle-sales">
+                <div class="page-header">
+                    <div class="header-left">
+                        <p>จัดการการขายสินค้าเป็นชุดและตัดสต๊อกอัตโนมัติ</p>
+                    </div>
+                    <div class="header-actions">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="bundleSearch" placeholder="ค้นหาชุดสินค้า..." onkeyup="searchBundles(this.value)">
+                        </div>
+                        <div class="filter-dropdown">
+                            <select id="bundleCategoryFilter" onchange="filterBundlesByCategory()">
+                                <option value="">ทุกหมวดหมู่</option>
+                                <option value="electronics">อิเล็กทรอนิกส์</option>
+                                <option value="clothing">เสื้อผ้า</option>
+                                <option value="food">อาหาร</option>
+                                <option value="beauty">ความงาม</option>
+                                <option value="home">บ้านและสวน</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-secondary" onclick="showBundleBuilderModal()">
+                            <i class="fas fa-puzzle-piece"></i> สร้างชุดใหม่
+                        </button>
+                        <button class="btn btn-primary" onclick="showBundleSaleModal()">
+                            <i class="fas fa-shopping-bag"></i> ขายชุดสินค้า
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Bundle Sales Stats -->
+                <div class="bundle-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-box-open"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="totalBundles">0</div>
+                            <div class="stat-label">ชุดสินค้าทั้งหมด</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="todayBundleSales">0</div>
+                            <div class="stat-label">ขายชุดวันนี้</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="monthlyBundleRevenue">฿0</div>
+                            <div class="stat-label">รายได้ชุดเดือนนี้</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="popularBundles">0</div>
+                            <div class="stat-label">ชุดขายดี</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bundle-container">
+                    <div class="bundle-content">
+                        <div class="bundle-list">
+                            <div class="section-header">
+                                <h3><i class="fas fa-list"></i> ชุดสินค้าทั้งหมด</h3>
+                                <div class="section-actions">
+                                    <button class="btn btn-sm" onclick="refreshBundles()">
+                                        <i class="fas fa-sync-alt"></i> รีเฟรช
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="bundles-grid" id="bundlesGrid">
+                                <!-- จะถูกเติมด้วย JavaScript -->
+                            </div>
+                        </div>
+                        <div class="bundle-sales-history">
+                            <div class="section-header">
+                                <h3><i class="fas fa-history"></i> ประวัติการขายชุด</h3>
+                                <div class="section-actions">
+                                    <button class="btn btn-sm" onclick="refreshBundleSales()">
+                                        <i class="fas fa-sync-alt"></i> รีเฟรช
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="sales-history-list" id="bundleSalesHistory">
+                                <!-- จะถูกเติมด้วย JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Purchase Management Page -->
+            <div class="page" id="purchase">
+                <div class="page-header">
+                    <div class="header-left">
+                        <p>จัดการคำสั่งซื้อ ซัพพลายเออร์ และการจัดส่ง</p>
+                    </div>
+                    <div class="header-actions">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="purchaseSearch" placeholder="ค้นหาคำสั่งซื้อ..." onkeyup="searchPurchase(this.value)">
+                        </div>
+                        <div class="filter-dropdown">
+                            <select id="purchaseStatusFilter" onchange="filterPurchaseByStatus()">
+                                <option value="">ทุกสถานะ</option>
+                                <option value="pending">รอดำเนินการ</option>
+                                <option value="ordered">สั่งซื้อแล้ว</option>
+                                <option value="shipped">จัดส่งแล้ว</option>
+                                <option value="received">รับแล้ว</option>
+                                <option value="cancelled">ยกเลิก</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-secondary" onclick="showPurchaseOrderModal()">
+                            <i class="fas fa-shopping-cart"></i> สั่งซื้อใหม่
+                        </button>
+                        <button class="btn btn-primary" onclick="showSupplierModal()">
+                            <i class="fas fa-building"></i> จัดการซัพพลายเออร์
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Purchase Stats -->
+                <div class="purchase-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="pendingOrders">0</div>
+                            <div class="stat-label">คำสั่งซื้อที่รอดำเนินการ</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-truck"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="inTransit">0</div>
+                            <div class="stat-label">สินค้าที่กำลังจัดส่ง</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="monthlyPurchase">฿0</div>
+                            <div class="stat-label">มูลค่าการสั่งซื้อเดือนนี้</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-handshake"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="activeSuppliers">0</div>
+                            <div class="stat-label">ซัพพลายเออร์ที่ใช้งาน</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="purchase-container">
+                    <div class="purchase-content">
+                        <div class="purchase-orders">
+                            <div class="section-header">
+                                <h3><i class="fas fa-list"></i> คำสั่งซื้อล่าสุด</h3>
+                                <div class="section-actions">
+                                    <button class="btn btn-sm" onclick="refreshPurchaseOrders()">
+                                        <i class="fas fa-sync-alt"></i> รีเฟรช
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="orders-list" id="purchaseOrdersList">
+                                <!-- จะถูกเติมด้วย JavaScript -->
+                            </div>
+                        </div>
+                        <div class="suppliers-list">
+                            <div class="section-header">
+                                <h3><i class="fas fa-building"></i> ซัพพลายเออร์</h3>
+                                <div class="section-actions">
+                                    <button class="btn btn-sm" onclick="refreshSuppliers()">
+                                        <i class="fas fa-sync-alt"></i> รีเฟรช
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="suppliers-grid" id="suppliersGrid">
+                                <!-- จะถูกเติมด้วย JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>กำลังโหลด...</p>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="addProductModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>เพิ่มสินค้าใหม่</h3>
+                <button class="modal-close" onclick="closeModal('addProductModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>รหัสสินค้า</label>
+                    <input type="text" id="newProductCode" placeholder="รหัสสินค้า">
+                </div>
+                <div class="form-group">
+                    <label>ชื่อสินค้า</label>
+                    <input type="text" id="newProductName" placeholder="ชื่อสินค้า">
+                </div>
+                <div class="form-group">
+                    <label>หมวดหมู่</label>
+                    <select id="newProductCategory">
+                        <option value="">เลือกหมวดหมู่</option>
+                        <option value="electronics">อิเล็กทรอนิกส์</option>
+                        <option value="clothing">เสื้อผ้า</option>
+                        <option value="food">อาหาร</option>
+                        <option value="other">อื่นๆ</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>ราคาต่อหน่วย</label>
+                    <input type="number" id="newProductPrice" placeholder="ราคา">
+                </div>
+                <div class="form-group">
+                    <label>จำนวนเริ่มต้น</label>
+                    <input type="number" id="newProductQuantity" placeholder="จำนวน">
+                </div>
+                <div class="form-group">
+                    <label>คำอธิบาย</label>
+                    <textarea id="newProductDescription" placeholder="คำอธิบายสินค้า"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('addProductModal')">ยกเลิก</button>
+                <button class="btn btn-primary" onclick="addProduct()">เพิ่มสินค้า</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bundle Builder Modal -->
+    <div class="modal" id="bundleBuilderModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-puzzle-piece"></i> สร้างชุดสินค้าใหม่</h3>
+                <button class="modal-close" onclick="closeModal('bundleBuilderModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-tag"></i> ชื่อชุดสินค้า</label>
+                        <input type="text" id="bundleName" placeholder="กรอกชื่อชุดสินค้า">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-folder"></i> หมวดหมู่</label>
+                        <select id="bundleCategory">
+                            <option value="">เลือกหมวดหมู่</option>
+                            <option value="electronics">อิเล็กทรอนิกส์</option>
+                            <option value="clothing">เสื้อผ้า</option>
+                            <option value="food">อาหาร</option>
+                            <option value="beauty">ความงาม</option>
+                            <option value="home">บ้านและสวน</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-dollar-sign"></i> ราคาชุด</label>
+                        <input type="number" id="bundlePrice" placeholder="ราคาชุด">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-percentage"></i> ส่วนลด (%)</label>
+                        <input type="number" id="bundleDiscount" placeholder="ส่วนลด" min="0" max="100">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-comment"></i> คำอธิบาย</label>
+                    <textarea id="bundleDescription" placeholder="คำอธิบายชุดสินค้า" rows="3"></textarea>
+                </div>
+                
+                <div class="bundle-products-section">
+                    <h4><i class="fas fa-boxes"></i> สินค้าในชุด</h4>
+                    <div class="bundle-products-list" id="bundleProductsList">
+                        <!-- สินค้าที่เลือกจะแสดงที่นี่ -->
+                    </div>
+                    <div class="add-product-to-bundle">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>เลือกสินค้า</label>
+                                <select id="productSelector">
+                                    <option value="">เลือกสินค้า...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>จำนวน</label>
+                                <input type="number" id="productQuantity" placeholder="จำนวน" min="1" value="1">
+                            </div>
+                            <div class="form-group">
+                                <button type="button" class="btn btn-secondary" onclick="addProductToBundle()">
+                                    <i class="fas fa-plus"></i> เพิ่ม
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('bundleBuilderModal')">
+                    <i class="fas fa-times"></i> ยกเลิก
+                </button>
+                <button class="btn btn-primary" onclick="saveBundle()">
+                    <i class="fas fa-save"></i> สร้างชุดสินค้า
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bundle Sale Modal -->
+    <div class="modal" id="bundleSaleModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-shopping-bag"></i> ขายชุดสินค้า</h3>
+                <button class="modal-close" onclick="closeModal('bundleSaleModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-box-open"></i> เลือกชุดสินค้า</label>
+                        <select id="bundleSelector" onchange="loadBundleDetails()">
+                            <option value="">เลือกชุดสินค้า...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-sort-numeric-up"></i> จำนวนชุด</label>
+                        <input type="number" id="bundleSaleQuantity" placeholder="จำนวน" min="1" value="1" onchange="calculateBundleTotal()">
+                    </div>
+                </div>
+                
+                <div class="bundle-details" id="bundleDetails" style="display: none;">
+                    <h4><i class="fas fa-info-circle"></i> รายละเอียดชุด</h4>
+                    <div class="bundle-info">
+                        <div class="bundle-info-item">
+                            <span class="label">ชื่อชุด:</span>
+                            <span class="value" id="selectedBundleName">-</span>
+                        </div>
+                        <div class="bundle-info-item">
+                            <span class="label">ราคาต่อชุด:</span>
+                            <span class="value" id="selectedBundlePrice">-</span>
+                        </div>
+                        <div class="bundle-info-item">
+                            <span class="label">ส่วนลด:</span>
+                            <span class="value" id="selectedBundleDiscount">-</span>
+                        </div>
+                        <div class="bundle-info-item">
+                            <span class="label">ราคาหลังส่วนลด:</span>
+                            <span class="value" id="selectedBundleFinalPrice">-</span>
+                        </div>
+                        <div class="bundle-info-item">
+                            <span class="label">จำนวนรวม:</span>
+                            <span class="value" id="selectedBundleTotal">-</span>
+                        </div>
+                    </div>
+                    
+                    <div class="bundle-products-preview">
+                        <h5><i class="fas fa-boxes"></i> สินค้าในชุด</h5>
+                        <div class="bundle-products-preview-list" id="bundleProductsPreview">
+                            <!-- รายการสินค้าในชุด -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> ชื่อลูกค้า</label>
+                        <input type="text" id="customerName" placeholder="ชื่อลูกค้า">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-phone"></i> เบอร์โทร</label>
+                        <input type="tel" id="customerPhone" placeholder="เบอร์โทร">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-comment"></i> หมายเหตุ</label>
+                    <textarea id="saleNote" placeholder="หมายเหตุการขาย" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('bundleSaleModal')">
+                    <i class="fas fa-times"></i> ยกเลิก
+                </button>
+                <button class="btn btn-primary" onclick="processBundleSale()">
+                    <i class="fas fa-check"></i> ยืนยันการขาย
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div class="modal" id="addUserModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-plus"></i> เพิ่มผู้ใช้ใหม่</h3>
+                <button class="modal-close" onclick="closeModal('addUserModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> ชื่อผู้ใช้</label>
+                        <input type="text" id="newUsername" placeholder="กรอกชื่อผู้ใช้">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-lock"></i> รหัสผ่าน</label>
+                        <input type="password" id="newPassword" placeholder="กรอกรหัสผ่าน">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-id-card"></i> ชื่อ-นามสกุล</label>
+                        <input type="text" id="newUserName" placeholder="กรอกชื่อ-นามสกุล">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-envelope"></i> อีเมล</label>
+                        <input type="email" id="newUserEmail" placeholder="กรอกอีเมล">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-user-tag"></i> บทบาท</label>
+                        <select id="newUserRole">
+                            <option value="">เลือกบทบาท</option>
+                            <option value="admin">ผู้ดูแลระบบ</option>
+                            <option value="sales">ฝ่ายขาย</option>
+                            <option value="purchase">ฝ่ายจัดซื้อ</option>
+                            <option value="production">ฝ่ายผลิต</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-building"></i> แผนก</label>
+                        <input type="text" id="newUserDepartment" placeholder="กรอกแผนก">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-phone"></i> เบอร์โทร</label>
+                    <input type="tel" id="newUserPhone" placeholder="กรอกเบอร์โทร">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-info-circle"></i> หมายเหตุ</label>
+                    <textarea id="newUserNote" placeholder="หมายเหตุเพิ่มเติม (ถ้ามี)" rows="3"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('addUserModal')">
+                    <i class="fas fa-times"></i> ยกเลิก
+                </button>
+                <button class="btn btn-primary" onclick="addUser()">
+                    <i class="fas fa-save"></i> เพิ่มผู้ใช้
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/inventory.js"></script>
+    <script src="js/reports.js"></script>
+    <script src="js/import.js"></script>
+    <script src="js/bundle-sales.js"></script>
+    
+    <!-- Initialize App -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('=== Dashboard.html DOMContentLoaded ===');
+            
+            // Initialize AuthManager
+            let authManager;
+            try {
+                authManager = new AuthManager();
+                console.log('AuthManager initialized successfully');
+            } catch (error) {
+                console.error('Failed to initialize AuthManager:', error);
+                alert('AuthManager initialization failed: ' + error.message);
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            // Check if AuthManager class is available
+            if (typeof AuthManager === 'undefined') {
+                console.error('AuthManager class not loaded!');
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            // Check session storage first (more reliable)
+            const sessionUser = sessionStorage.getItem('currentUser');
+            console.log('Session user:', sessionUser);
+            console.log('Session user type:', typeof sessionUser);
+            if (sessionUser) {
+                console.log('Session user length:', sessionUser.length);
+            }
+            
+            if (sessionUser) {
+                console.log('Session found, using session data');
+                try {
+                    const userData = JSON.parse(sessionUser);
+                    authManager.currentUser = userData;
+                    console.log('User data loaded from session:', userData);
+
+                    // Update user info in header
+                    const currentUser = authManager.getCurrentUser();
+                    if (currentUser) {
+                        const userNameElement = document.getElementById('userName');
+                        const userAvatarElement = document.querySelector('.user-avatar span');
+                        
+                        if (userNameElement) {
+                            userNameElement.textContent = currentUser.name;
+                        }
+                        
+                        if (userAvatarElement) {
+                            userAvatarElement.textContent = currentUser.name.charAt(0).toUpperCase();
+                        }
+                    }
+                    
+                    // Initialize app
+                    if (typeof initializeApp === 'function') {
+                        initializeApp();
+                    }
+                    
+                    // Setup event listeners
+                    if (typeof setupEventListeners === 'function') {
+                        setupEventListeners();
+                    }
+                    
+                    // Load data and update dashboard
+                    if (typeof loadData === 'function') {
+                        loadData();
+                    }
+                    
+                    if (typeof updateDashboard === 'function') {
+                        updateDashboard();
+                    }
+                } catch (error) {
+                    console.error('Error parsing session data:', error);
+                    window.location.href = 'index.html';
+                    return;
+                }
+            } else {
+                // Fallback to API check only if no session
+                console.log('No session found, checking API...');
+                authManager.isLoggedIn().then(isLoggedIn => {
+                    console.log('Auth check result:', isLoggedIn);
+                    
+                    if (!isLoggedIn) {
+                        console.log('Not logged in, redirecting to login page');
+                        window.location.href = 'index.html';
+                        return;
+                    }
+                    
+                    // Continue with dashboard initialization
+                    console.log('User is logged in, initializing dashboard');
+                    
+                    // Update user info in header
+                    const currentUser = authManager.getCurrentUser();
+                    if (currentUser) {
+                        const userNameElement = document.getElementById('userName');
+                        const userAvatarElement = document.querySelector('.user-avatar span');
+                        
+                        if (userNameElement) {
+                            userNameElement.textContent = currentUser.name;
+                        }
+                        
+                        if (userAvatarElement) {
+                            userAvatarElement.textContent = currentUser.name.charAt(0).toUpperCase();
+                        }
+                    }
+                    
+                    // Initialize app
+                    if (typeof initializeApp === 'function') {
+                        initializeApp();
+                    }
+                    
+                    // Setup event listeners
+                    if (typeof setupEventListeners === 'function') {
+                        setupEventListeners();
+                    }
+                    
+                    // Load data and update dashboard
+                    if (typeof loadData === 'function') {
+                        loadData();
+                    }
+                    
+                    if (typeof updateDashboard === 'function') {
+                        updateDashboard();
+                    }
+                }).catch(error => {
+                    console.error('Auth check error:', error);
+                    window.location.href = 'index.html';
+                    return;
+                });
+            }
+        });
+        
+        // Override performLogout to redirect to login page
+        function performLogout() {
+            if (typeof authManager !== 'undefined') {
+                authManager.logout();
+            }
+            window.location.href = 'index.html';
+        }
+        
+        // Go to profile page
+        function goToProfile() {
+            window.location.href = 'profile.html';
+        }
+    </script>
+</body>
+</html> 

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Page - StockPro</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-card {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .success-icon {
+            font-size: 48px;
+            color: #28a745;
+            margin-bottom: 20px;
+        }
+        .btn {
+            background: #ff6b35;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 10px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn:hover {
+            background: #e55a2b;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-card">
+        <div class="success-icon">✅</div>
+        <h1>Test Page - StockPro</h1>
+        <p>ไฟล์ test.html ทำงานได้แล้ว!</p>
+        <p>Redirect ทำงานปกติ</p>
+        
+        <div style="margin-top: 30px;">
+            <a href="index.html" class="btn">กลับไปหน้า Login</a>
+            <a href="dashboard.html" class="btn">ไปหน้า Dashboard</a>
+            <a href="test-redirect.html" class="btn">ทดสอบ Redirect</a>
+        </div>
+        
+        <div style="margin-top: 20px; font-size: 12px; color: #666;">
+            <p>เวลาปัจจุบัน: <span id="currentTime"></span></p>
+            <p>URL: <span id="currentUrl"></span></p>
+        </div>
+    </div>
+
+    <script>
+        // Display current info
+        document.getElementById('currentTime').textContent = new Date().toLocaleString('th-TH');
+        document.getElementById('currentUrl').textContent = window.location.href;
+        
+        console.log('Test page loaded successfully');
+    </script>
+</body>
+</html> 

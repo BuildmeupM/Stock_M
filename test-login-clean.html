@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clean Login Test - StockPro</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        .logo {
+            font-size: 32px;
+            color: #ff6b35;
+            margin-bottom: 10px;
+        }
+        .title {
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+        input:focus {
+            outline: none;
+            border-color: #ff6b35;
+        }
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: #ff6b35;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .login-btn:hover {
+            background: #e55a2b;
+        }
+        .login-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .message {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            display: none;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .log-area {
+            margin-top: 20px;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo">📦</div>
+        <h1 class="title">StockPro</h1>
+        <p style="color: #666; margin-bottom: 30px;">ระบบจัดการสต๊อกสินค้า</p>
+        
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">ชื่อผู้ใช้</label>
+                <input type="text" id="username" placeholder="กรอกชื่อผู้ใช้" value="admin" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">รหัสผ่าน</label>
+                <input type="password" id="password" placeholder="กรอกรหัสผ่าน" value="admin123" required>
+            </div>
+            
+            <button type="submit" class="login-btn" id="loginBtn">
+                เข้าสู่ระบบ
+            </button>
+        </form>
+        
+        <div id="message" class="message"></div>
+        
+        <div class="log-area" id="logArea">
+            <strong>Log:</strong><br>
+            <span id="logContent"></span>
+        </div>
+    </div>
+
+    <script>
+        let logContent = '';
+        
+        function log(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            logContent += `[${timestamp}] ${message}\n`;
+            document.getElementById('logContent').textContent = logContent;
+            document.getElementById('logArea').scrollTop = document.getElementById('logArea').scrollHeight;
+        }
+        
+        function showMessage(message, type) {
+            const messageEl = document.getElementById('message');
+            messageEl.textContent = message;
+            messageEl.className = `message ${type}`;
+            messageEl.style.display = 'block';
+        }
+        
+        function hideMessage() {
+            document.getElementById('message').style.display = 'none';
+        }
+        
+        async function performLogin() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const loginBtn = document.getElementById('loginBtn');
+            
+            log('เริ่มกระบวนการ Login...');
+            
+            if (!username || !password) {
+                showMessage('กรุณากรอกชื่อผู้ใช้และรหัสผ่าน', 'error');
+                return;
+            }
+            
+            // Disable button
+            loginBtn.disabled = true;
+            loginBtn.textContent = 'กำลังเข้าสู่ระบบ...';
+            hideMessage();
+            
+            try {
+                log(`ส่งข้อมูล Login: ${username}`);
+                
+                const response = await fetch('/stockpro/api/auth.php?action=login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                log(`Response status: ${response.status}`);
+                
+                const data = await response.json();
+                log(`Response data: ${JSON.stringify(data)}`);
+                
+                if (data.success) {
+                    log('Login สำเร็จ!');
+                    showMessage(`เข้าสู่ระบบสำเร็จ! ยินดีต้อนรับ ${data.user.name}`, 'success');
+                    
+                    // Store user data
+                    sessionStorage.setItem('currentUser', JSON.stringify(data.user));
+                    log('บันทึกข้อมูลผู้ใช้ใน session storage');
+                    
+                    // Redirect
+                    log('เริ่ม redirect ไป dashboard...');
+                    setTimeout(() => {
+                        log('Executing redirect...');
+                        window.location.href = 'dashboard.html';
+                        
+                        // Add manual redirect button if automatic fails
+                        setTimeout(() => {
+                            if (window.location.pathname.includes('test-login-clean.html')) {
+                                log('Automatic redirect failed, adding manual button');
+                                const manualBtn = document.createElement('button');
+                                manualBtn.textContent = 'คลิกที่นี่เพื่อไปยัง Dashboard';
+                                manualBtn.style.cssText = 'background: #28a745; color: white; padding: 10px 20px; border: none; border-radius: 4px; margin-top: 10px; cursor: pointer;';
+                                manualBtn.onclick = () => {
+                                    log('Manual redirect clicked');
+                                    window.location.href = 'dashboard.html';
+                                };
+                                document.querySelector('.login-container').appendChild(manualBtn);
+                            }
+                        }, 3000);
+                    }, 1000);
+                    
+                } else {
+                    log(`Login ล้มเหลว: ${data.message}`);
+                    showMessage(data.message || 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง', 'error');
+                }
+                
+            } catch (error) {
+                log(`Error: ${error.message}`);
+                showMessage('เกิดข้อผิดพลาดในการเข้าสู่ระบบ', 'error');
+            } finally {
+                // Re-enable button
+                loginBtn.disabled = false;
+                loginBtn.textContent = 'เข้าสู่ระบบ';
+            }
+        }
+        
+        // Event listeners
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            performLogin();
+        });
+        
+        // Auto-login after 2 seconds
+        setTimeout(() => {
+            log('Auto-login ใน 3 วินาที...');
+            setTimeout(() => {
+                performLogin();
+            }, 3000);
+        }, 2000);
+        
+        log('Clean Login Test Page Loaded');
+    </script>
+</body>
+</html> 

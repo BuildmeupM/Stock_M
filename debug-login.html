@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Login - StockPro</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .debug-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .log-area {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin: 5px;
+        }
+        .success { color: green; }
+        .error { color: red; }
+        .info { color: blue; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Debug Login - StockPro</h1>
+    
+    <div class="debug-section">
+        <h3>1. ทดสอบ API Connection</h3>
+        <button onclick="testAPIConnection()">ทดสอบการเชื่อมต่อ API</button>
+        <div id="apiTest" class="log-area"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h3>2. ทดสอบ Authentication Check</h3>
+        <button onclick="testAuthCheck()">ตรวจสอบสถานะการล็อกอิน</button>
+        <div id="authCheck" class="log-area"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h3>3. ทดสอบ Login</h3>
+        <input type="text" id="testUsername" placeholder="Username" value="admin">
+        <input type="password" id="testPassword" placeholder="Password" value="admin123">
+        <button onclick="testLogin()">ทดสอบ Login</button>
+        <div id="loginTest" class="log-area"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h3>4. ทดสอบ Redirect</h3>
+        <button onclick="testRedirect()">ทดสอบ Redirect ไป Dashboard</button>
+        <div id="redirectTest" class="log-area"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h3>5. Log ทั้งหมด</h3>
+        <button onclick="clearLog()">ล้าง Log</button>
+        <div id="fullLog" class="log-area"></div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script>
+        let fullLog = [];
+        
+        function log(message, type = 'info', target = null) {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = `[${timestamp}] ${type.toUpperCase()}: ${message}`;
+            
+            if (target) {
+                const element = document.getElementById(target);
+                if (element) {
+                    element.textContent += logEntry + '\n';
+                    element.scrollTop = element.scrollHeight;
+                }
+            }
+            
+            fullLog.push(logEntry);
+            document.getElementById('fullLog').textContent = fullLog.join('\n');
+            document.getElementById('fullLog').scrollTop = document.getElementById('fullLog').scrollHeight;
+        }
+        
+        function clearLog() {
+            fullLog = [];
+            document.getElementById('fullLog').textContent = '';
+            document.getElementById('apiTest').textContent = '';
+            document.getElementById('authCheck').textContent = '';
+            document.getElementById('loginTest').textContent = '';
+            document.getElementById('redirectTest').textContent = '';
+        }
+        
+        async function testAPIConnection() {
+            log('เริ่มทดสอบการเชื่อมต่อ API...', 'info', 'apiTest');
+            
+            try {
+                const response = await fetch('/stockpro/api/auth.php?action=check');
+                const data = await response.json();
+                
+                log(`Response Status: ${response.status}`, 'info', 'apiTest');
+                log(`Response Data: ${JSON.stringify(data, null, 2)}`, 'info', 'apiTest');
+                
+                if (response.ok) {
+                    log('✅ API เชื่อมต่อสำเร็จ', 'success', 'apiTest');
+                } else {
+                    log('❌ API เชื่อมต่อล้มเหลว', 'error', 'apiTest');
+                }
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error', 'apiTest');
+            }
+        }
+        
+        async function testAuthCheck() {
+            log('เริ่มทดสอบ Authentication Check...', 'info', 'authCheck');
+            
+            try {
+                const authManager = new AuthManager();
+                const isLoggedIn = await authManager.isLoggedIn();
+                
+                log(`isLoggedIn result: ${isLoggedIn}`, 'info', 'authCheck');
+                
+                if (isLoggedIn) {
+                    const user = authManager.getCurrentUser();
+                    log(`Current User: ${JSON.stringify(user, null, 2)}`, 'info', 'authCheck');
+                    log('✅ ผู้ใช้ล็อกอินอยู่แล้ว', 'success', 'authCheck');
+                } else {
+                    log('ℹ️ ผู้ใช้ยังไม่ได้ล็อกอิน', 'info', 'authCheck');
+                }
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error', 'authCheck');
+            }
+        }
+        
+        async function testLogin() {
+            log('เริ่มทดสอบ Login...', 'info', 'loginTest');
+            
+            const username = document.getElementById('testUsername').value;
+            const password = document.getElementById('testPassword').value;
+            
+            log(`Username: ${username}`, 'info', 'loginTest');
+            log(`Password: ${password}`, 'info', 'loginTest');
+            
+            try {
+                const authManager = new AuthManager();
+                const result = await authManager.login(username, password);
+                
+                log(`Login Result: ${JSON.stringify(result, null, 2)}`, 'info', 'loginTest');
+                
+                if (result.success) {
+                    log('✅ Login สำเร็จ', 'success', 'loginTest');
+                    log(`User: ${JSON.stringify(result.user, null, 2)}`, 'info', 'loginTest');
+                } else {
+                    log(`❌ Login ล้มเหลว: ${result.message}`, 'error', 'loginTest');
+                }
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error', 'loginTest');
+            }
+        }
+        
+        function testRedirect() {
+            log('เริ่มทดสอบ Redirect...', 'info', 'redirectTest');
+            
+            try {
+                log('กำลัง redirect ไป dashboard.html...', 'info', 'redirectTest');
+                log('หากไม่ redirect ให้ตรวจสอบ Console', 'info', 'redirectTest');
+                
+                // ทดสอบ redirect
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 2000);
+                
+                log('✅ Redirect command ส่งแล้ว', 'success', 'redirectTest');
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error', 'redirectTest');
+            }
+        }
+        
+        // Auto test on load
+        window.addEventListener('load', function() {
+            log('=== Debug Login Page Loaded ===', 'info');
+            log('เริ่มทดสอบอัตโนมัติ...', 'info');
+            
+            setTimeout(() => {
+                testAPIConnection();
+            }, 1000);
+            
+            setTimeout(() => {
+                testAuthCheck();
+            }, 2000);
+        });
+    </script>
+</body>
+</html> 

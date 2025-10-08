@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ทดสอบ Login - StockPro</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #1a1a1a;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .test-container {
+            background: #2a2a2a;
+            padding: 30px;
+            border-radius: 10px;
+            width: 400px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            background: #333;
+            color: white;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #ff6b35;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #e55a2b;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            white-space: pre-wrap;
+        }
+        .success {
+            background: #28a745;
+        }
+        .error {
+            background: #dc3545;
+        }
+        .info {
+            background: #17a2b8;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h2>🧪 ทดสอบ Login API</h2>
+        
+        <div class="form-group">
+            <label>Username:</label>
+            <input type="text" id="username" value="admin">
+        </div>
+        
+        <div class="form-group">
+            <label>Password:</label>
+            <input type="password" id="password" value="admin123">
+        </div>
+        
+        <button onclick="testLogin()">ทดสอบ Login</button>
+        <button onclick="testAuthCheck()">ทดสอบ Auth Check</button>
+        <button onclick="testAPI()">ทดสอบ API</button>
+        
+        <div id="result" class="result info">
+            กดปุ่มเพื่อทดสอบ...
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/stockpro/api';
+        
+        async function apiCall(endpoint, options = {}) {
+            try {
+                const response = await fetch(`${API_BASE}/${endpoint}`, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...options.headers
+                    },
+                    ...options
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.message || 'API request failed');
+                }
+                
+                return data;
+            } catch (error) {
+                console.error('API Error:', error);
+                throw error;
+            }
+        }
+        
+        async function testAPI() {
+            try {
+                const result = await fetch('/stockpro/test-api.php');
+                const data = await result.json();
+                showResult('API Test', data, 'success');
+            } catch (error) {
+                showResult('API Test Error', error.message, 'error');
+            }
+        }
+        
+        async function testAuthCheck() {
+            try {
+                const result = await apiCall('auth.php?action=check');
+                showResult('Auth Check', result, 'success');
+            } catch (error) {
+                showResult('Auth Check Error', error.message, 'error');
+            }
+        }
+        
+        async function testLogin() {
+            try {
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+                
+                const result = await apiCall('auth.php?action=login', {
+                    method: 'POST',
+                    body: JSON.stringify({ username, password })
+                });
+                
+                showResult('Login Test', result, 'success');
+            } catch (error) {
+                showResult('Login Test Error', error.message, 'error');
+            }
+        }
+        
+        function showResult(title, data, type) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.className = `result ${type}`;
+            resultDiv.innerHTML = `
+                <strong>${title}:</strong>\n
+                ${JSON.stringify(data, null, 2)}
+            `;
+        }
+        
+        // Auto test on load
+        window.onload = function() {
+            testAPI();
+        };
+    </script>
+</body>
+</html> 

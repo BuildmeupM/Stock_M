@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Functions</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .debug-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .test-button:hover {
+            background: #5a6fd8;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        .console {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 10px;
+            margin: 10px 0;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .chart-container {
+            width: 100%;
+            height: 400px;
+            margin: 20px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="debug-container">
+        <h1>🔧 Debug Functions - สินค้า & รายงาน</h1>
+        
+        <div id="status"></div>
+        <div id="console" class="console"></div>
+        
+        <h3>การทดสอบฟังก์ชัน:</h3>
+        <button class="test-button" onclick="testProducts()">ทดสอบฟังก์ชันสินค้า</button>
+        <button class="test-button" onclick="testReports()">ทดสอบฟังก์ชันรายงาน</button>
+        <button class="test-button" onclick="testLoadProducts()">ทดสอบ loadProducts</button>
+        <button class="test-button" onclick="testLoadReports()">ทดสอบ loadReports</button>
+        <button class="test-button" onclick="testDashboard()">ทดสอบแดชบอร์ด</button>
+        <button class="test-button" onclick="clearConsole()">ล้าง Console</button>
+        
+        <h3>แผนภูมิการเคลื่อนไหวสต๊อก:</h3>
+        <div class="chart-container">
+            <canvas id="stockMovementChart"></canvas>
+        </div>
+        
+        <h3>ข้อมูล:</h3>
+        <pre id="data"></pre>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        function log(message) {
+            const console = document.getElementById('console');
+            const timestamp = new Date().toLocaleTimeString();
+            console.innerHTML += `[${timestamp}] ${message}\n`;
+            console.scrollTop = console.scrollHeight;
+        }
+
+        function showStatus(message, type = 'info') {
+            const statusDiv = document.getElementById('status');
+            statusDiv.innerHTML = `<div class="status ${type}">${message}</div>`;
+        }
+
+        function updateData() {
+            const dataDiv = document.getElementById('data');
+            const data = {
+                'loadProducts': typeof loadProducts !== 'undefined',
+                'loadReports': typeof loadReports !== 'undefined',
+                'loadPageContent': typeof loadPageContent !== 'undefined',
+                'updateDashboard': typeof updateDashboard !== 'undefined',
+                'products': typeof products !== 'undefined' ? products.length : 'undefined',
+                'stockMovements': typeof stockMovements !== 'undefined' ? stockMovements.length : 'undefined'
+            };
+            dataDiv.textContent = JSON.stringify(data, null, 2);
+        }
+
+        function testProducts() {
+            log('=== ทดสอบฟังก์ชันสินค้า ===');
+            
+            try {
+                if (typeof loadProducts === 'function') {
+                    log('✅ loadProducts พบ - กำลังทดสอบ...');
+                    loadProducts();
+                    log('✅ loadProducts ทำงานได้');
+                } else {
+                    log('❌ loadProducts ไม่พบ');
+                }
+                
+                if (typeof loadPageContent === 'function') {
+                    log('✅ loadPageContent พบ - ทดสอบ products...');
+                    loadPageContent('products');
+                    log('✅ loadPageContent สำหรับ products ทำงานได้');
+                } else {
+                    log('❌ loadPageContent ไม่พบ');
+                }
+                
+            } catch (error) {
+                log(`❌ Error: ${error.message}`);
+            }
+            
+            updateData();
+        }
+
+        function testReports() {
+            log('=== ทดสอบฟังก์ชันรายงาน ===');
+            
+            try {
+                if (typeof loadReports === 'function') {
+                    log('✅ loadReports พบ - กำลังทดสอบ...');
+                    loadReports();
+                    log('✅ loadReports ทำงานได้');
+                } else {
+                    log('❌ loadReports ไม่พบ');
+                }
+                
+                if (typeof loadPageContent === 'function') {
+                    log('✅ loadPageContent พบ - ทดสอบ reports...');
+                    loadPageContent('reports');
+                    log('✅ loadPageContent สำหรับ reports ทำงานได้');
+                } else {
+                    log('❌ loadPageContent ไม่พบ');
+                }
+                
+            } catch (error) {
+                log(`❌ Error: ${error.message}`);
+            }
+            
+            updateData();
+        }
+
+        function testLoadProducts() {
+            log('=== ทดสอบ loadProducts อย่างละเอียด ===');
+            
+            try {
+                if (typeof loadProducts === 'function') {
+                    log('✅ เรียกใช้ loadProducts...');
+                    loadProducts();
+                    log('✅ loadProducts ทำงานเสร็จ');
+                    
+                    // ตรวจสอบว่ามี products หรือไม่
+                    if (typeof products !== 'undefined') {
+                        log(`✅ พบ products: ${products.length} รายการ`);
+                    } else {
+                        log('❌ ไม่พบ products array');
+                    }
+                } else {
+                    log('❌ loadProducts ไม่พบ');
+                }
+            } catch (error) {
+                log(`❌ Error: ${error.message}`);
+            }
+        }
+
+        function testLoadReports() {
+            log('=== ทดสอบ loadReports อย่างละเอียด ===');
+            
+            try {
+                if (typeof loadReports === 'function') {
+                    log('✅ เรียกใช้ loadReports...');
+                    loadReports();
+                    log('✅ loadReports ทำงานเสร็จ');
+                } else {
+                    log('❌ loadReports ไม่พบ');
+                }
+            } catch (error) {
+                log(`❌ Error: ${error.message}`);
+            }
+        }
+
+        function testDashboard() {
+            log('=== ทดสอบแดชบอร์ด ===');
+            
+            try {
+                if (typeof updateDashboard === 'function') {
+                    log('✅ updateDashboard พบ - กำลังทดสอบ...');
+                    
+                    // Check if we're on a page with dashboard elements
+                    const dashboardPage = document.getElementById('dashboard');
+                    if (!dashboardPage) {
+                        log('⚠️ ไม่พบ dashboard page - สร้าง mock elements สำหรับทดสอบ');
+                        
+                        // Create mock dashboard elements for testing
+                        const mockDashboard = document.createElement('div');
+                        mockDashboard.id = 'dashboard';
+                        mockDashboard.classList.add('page', 'active');
+                        mockDashboard.innerHTML = `
+                            <div id="totalProducts">0</div>
+                            <div id="totalValue">฿0</div>
+                            <div id="lowStock">0</div>
+                            <div id="todayMovements">0</div>
+                            <div id="topProducts"></div>
+                            <canvas id="stockMovementChart"></canvas>
+                        `;
+                        document.body.appendChild(mockDashboard);
+                        
+                        log('✅ สร้าง mock dashboard elements สำเร็จ');
+                    }
+                    
+                    updateDashboard();
+                    log('✅ updateDashboard ทำงานได้');
+                } else {
+                    log('❌ updateDashboard ไม่พบ');
+                }
+                
+                // Test chart creation separately (only if not already called by updateDashboard)
+                if (typeof createStockMovementChart === 'function') {
+                    log('✅ createStockMovementChart พบ - กำลังทดสอบ...');
+                    // Only create chart if it doesn't exist
+                    const canvas = document.getElementById('stockMovementChart');
+                    if (canvas && !Chart.getChart(canvas)) {
+                        createStockMovementChart();
+                        log('✅ createStockMovementChart ทำงานได้');
+                    } else {
+                        log('⚠️ แผนภูมิมีอยู่แล้ว - ข้ามการสร้างใหม่');
+                    }
+                } else {
+                    log('❌ createStockMovementChart ไม่พบ');
+                }
+                
+            } catch (error) {
+                log(`❌ Error: ${error.message}`);
+            }
+        }
+
+        function createStockMovementChart() {
+            log('=== สร้างแผนภูมิการเคลื่อนไหวสต๊อก ===');
+            
+            try {
+                const canvas = document.getElementById('stockMovementChart');
+                if (!canvas) {
+                    log('❌ ไม่พบ stockMovementChart canvas');
+                    return;
+                }
+                
+                // Safely destroy any existing chart
+                log('🗑️ ตรวจสอบและลบแผนภูมิเก่า...');
+                
+                // Check for existing chart using Chart.js API first
+                const existingChart = Chart.getChart(canvas);
+                if (existingChart) {
+                    log('🗑️ ลบแผนภูมิที่มีอยู่บน canvas...');
+                    existingChart.destroy();
+                }
+                
+                // Also check global reference (but be more careful)
+                if (window.stockMovementChart && typeof window.stockMovementChart.destroy === 'function') {
+                    log('🗑️ ลบแผนภูมิจาก global reference...');
+                    window.stockMovementChart.destroy();
+                }
+                
+                // Clear global reference
+                window.stockMovementChart = null;
+                
+                const ctx = canvas.getContext('2d');
+                
+                // ข้อมูลตัวอย่างสำหรับ 7 วันล่าสุด
+                const labels = [];
+                const stockInData = [];
+                const stockOutData = [];
+                
+                for (let i = 6; i >= 0; i--) {
+                    const date = new Date();
+                    date.setDate(date.getDate() - i);
+                    labels.push(date.toLocaleDateString('th-TH', { month: 'short', day: 'numeric' }));
+                    
+                    // ข้อมูลตัวอย่าง
+                    stockInData.push(Math.floor(Math.random() * 50) + 10);
+                    stockOutData.push(Math.floor(Math.random() * 30) + 5);
+                }
+                
+                window.stockMovementChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: 'รับสินค้าเข้า',
+                                data: stockInData,
+                                backgroundColor: 'rgba(75, 192, 192, 0.8)',
+                                borderColor: 'rgba(75, 192, 192, 1)',
+                                borderWidth: 1
+                            },
+                            {
+                                label: 'เบิกสินค้าออก',
+                                data: stockOutData,
+                                backgroundColor: 'rgba(255, 99, 132, 0.8)',
+                                borderColor: 'rgba(255, 99, 132, 1)',
+                                borderWidth: 1
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'จำนวนสินค้า'
+                                }
+                            },
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'วันที่'
+                                }
+                            }
+                        },
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'การเคลื่อนไหวสต๊อก 7 วันล่าสุด',
+                                font: {
+                                    size: 16
+                                }
+                            },
+                            legend: {
+                                display: true,
+                                position: 'top'
+                            }
+                        }
+                    }
+                });
+                
+                log('✅ แผนภูมิสร้างสำเร็จ');
+                
+            } catch (error) {
+                log(`❌ Error สร้างแผนภูมิ: ${error.message}`);
+            }
+        }
+
+        function clearConsole() {
+            document.getElementById('console').innerHTML = '';
+        }
+
+        // Auto test on load
+        window.addEventListener('load', function() {
+            log('=== หน้าโหลดเสร็จ ===');
+            setTimeout(() => {
+                updateData();
+                createStockMovementChart();
+            }, 1000);
+        });
+    </script>
+</body>
+</html> 

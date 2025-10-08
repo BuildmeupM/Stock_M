@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เข้าสู่ระบบ - StockPro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .login-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        
+        .login-logo {
+            margin-bottom: 30px;
+        }
+        
+        .login-logo i {
+            font-size: 48px;
+            color: #ff6b35;
+            margin-bottom: 10px;
+        }
+        
+        .login-logo h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        
+        .login-logo p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: bold;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #ff6b35;
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: #ff6b35;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .login-btn:hover {
+            background: #e55a2b;
+        }
+        
+        .login-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .message {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .demo-accounts {
+            margin-top: 30px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            text-align: left;
+        }
+        
+        .demo-accounts h4 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .demo-account {
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .manual-btn {
+            background: #28a745;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            margin-top: 10px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .manual-btn:hover {
+            background: #218838;
+        }
+    </style>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-logo">
+            <i class="fas fa-boxes"></i>
+            <h1>StockPro</h1>
+            <p>ระบบจัดการสต๊อกสินค้า</p>
+        </div>
+
+        <div class="message" id="errorMessage"></div>
+        <div class="message" id="successMessage"></div>
+        
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">ชื่อผู้ใช้</label>
+                <input type="text" id="username" placeholder="กรอกชื่อผู้ใช้" value="admin" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">รหัสผ่าน</label>
+                <input type="password" id="password" placeholder="กรอกรหัสผ่าน" value="admin123" required>
+            </div>
+
+            <button type="submit" class="login-btn" id="loginBtn">
+                <i class="fas fa-sign-in-alt"></i> เข้าสู่ระบบ
+            </button>
+        </form>
+        
+        <div class="demo-accounts">
+            <h4>📋 บัญชีทดสอบ:</h4>
+            <div class="demo-account">
+                <strong>ผู้ดูแลระบบ:</strong> admin / admin123
+            </div>
+            <div class="demo-account">
+                <strong>ฝ่ายขาย:</strong> sales1 / sales123
+            </div>
+            <div class="demo-account">
+                <strong>ฝ่ายจัดซื้อ:</strong> purchase1 / purchase123
+            </div>
+            <div class="demo-account">
+                <strong>ฝ่ายผลิต:</strong> production1 / production123
+            </div>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async function() {
+            console.log('=== Simple Login Page Loaded ===');
+            
+            const loginForm = document.getElementById('loginForm');
+            const loginBtn = document.getElementById('loginBtn');
+            const errorMessage = document.getElementById('errorMessage');
+            const successMessage = document.getElementById('successMessage');
+            
+            // Initialize auth manager
+            const authManager = new AuthManager();
+            
+            // Check if user is already logged in
+            try {
+                const isLoggedIn = await authManager.isLoggedIn();
+                if (isLoggedIn) {
+                    console.log('User already logged in, redirecting to dashboard');
+                    redirectToDashboard();
+                    return;
+                }
+            } catch (error) {
+                console.log('Auth check failed, continuing with login');
+            }
+            
+            // Handle form submission
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                performLogin();
+            });
+            
+            async function performLogin() {
+                const username = document.getElementById('username').value.trim();
+                const password = document.getElementById('password').value.trim();
+                
+                // Validate input
+                if (!username || !password) {
+                    showError('กรุณากรอกชื่อผู้ใช้และรหัสผ่าน');
+                    return;
+                }
+                
+                // Disable button and show loading
+                loginBtn.disabled = true;
+                loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> กำลังเข้าสู่ระบบ...';
+                
+                // Clear previous messages
+                hideMessages();
+                
+                try {
+                    console.log('Attempting login...');
+                    const result = await authManager.login(username, password);
+                    
+                    if (result.success) {
+                        showSuccess(`เข้าสู่ระบบสำเร็จ! ยินดีต้อนรับ ${result.user.name}`);
+                        console.log('Login successful:', result.user);
+                        
+                        // Store user data
+                        sessionStorage.setItem('currentUser', JSON.stringify(result.user));
+                        console.log('User data stored in session');
+                        
+                        // Redirect to dashboard
+                        console.log('Redirecting to dashboard...');
+                        redirectToDashboard();
+                        
+                    } else {
+                        showError(result.message || 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
+                        resetLoginButton();
+                    }
+                } catch (error) {
+                    console.error('Login error:', error);
+                    showError('เกิดข้อผิดพลาดในการเข้าสู่ระบบ: ' + error.message);
+                    resetLoginButton();
+                }
+            }
+            
+            function redirectToDashboard() {
+                console.log('Executing redirect to dashboard-simple.html');
+                try {
+                    window.location.href = 'dashboard-simple.html';
+                } catch (error) {
+                    console.error('Redirect error:', error);
+                    window.location.replace('dashboard-simple.html');
+                }
+            }
+            
+            function showError(message) {
+                errorMessage.textContent = message;
+                errorMessage.className = 'message error';
+                errorMessage.style.display = 'block';
+                successMessage.style.display = 'none';
+            }
+            
+            function showSuccess(message) {
+                successMessage.textContent = message;
+                successMessage.className = 'message success';
+                successMessage.style.display = 'block';
+                errorMessage.style.display = 'none';
+            }
+            
+            function hideMessages() {
+                errorMessage.style.display = 'none';
+                successMessage.style.display = 'none';
+            }
+            
+            function resetLoginButton() {
+                loginBtn.disabled = false;
+                loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> เข้าสู่ระบบ';
+            }
+            
+            // Auto-login after 3 seconds
+            setTimeout(() => {
+                console.log('Auto-login in 2 seconds...');
+                setTimeout(() => {
+                    performLogin();
+                }, 2000);
+            }, 3000);
+        });
+    </script>
+</body>
+</html> 

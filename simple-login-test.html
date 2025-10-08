@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ทดสอบ Login แบบง่าย</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #1a1a1a;
+            color: white;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .test-section {
+            background: #2a2a2a;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+        }
+        button {
+            background: #ff6b35;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #e55a2b;
+        }
+        .result {
+            background: #333;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+        .success { border-left: 4px solid #28a745; }
+        .error { border-left: 4px solid #dc3545; }
+        .info { border-left: 4px solid #17a2b8; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 ทดสอบ Login แบบง่าย</h1>
+        
+        <div class="test-section">
+            <h3>1. ทดสอบฐานข้อมูล</h3>
+            <button onclick="checkDatabase()">ตรวจสอบฐานข้อมูล</button>
+            <div id="db-result" class="result info">กดปุ่มเพื่อทดสอบ...</div>
+        </div>
+        
+        <div class="test-section">
+            <h3>2. ทดสอบ Auth API</h3>
+            <button onclick="testAuthCheck()">ตรวจสอบ Auth</button>
+            <div id="auth-result" class="result info">กดปุ่มเพื่อทดสอบ...</div>
+        </div>
+        
+        <div class="test-section">
+            <h3>3. ทดสอบ Login</h3>
+            <button onclick="testLogin()">ทดสอบ Login (admin/admin123)</button>
+            <div id="login-result" class="result info">กดปุ่มเพื่อทดสอบ...</div>
+        </div>
+        
+        <div class="test-section">
+            <h3>4. ทดสอบ Raw POST</h3>
+            <button onclick="testRawPost()">ทดสอบ Raw POST</button>
+            <div id="raw-result" class="result info">กดปุ่มเพื่อทดสอบ...</div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/stockpro/api';
+        
+        async function checkDatabase() {
+            try {
+                const response = await fetch('/stockpro/check-database.php');
+                const data = await response.json();
+                showResult('db-result', 'Database Check', data, 'success');
+            } catch (error) {
+                showResult('db-result', 'Database Check Error', error.message, 'error');
+            }
+        }
+        
+        async function testAuthCheck() {
+            try {
+                const response = await fetch(`${API_BASE}/auth.php?action=check`);
+                const data = await response.json();
+                showResult('auth-result', 'Auth Check', data, 'success');
+            } catch (error) {
+                showResult('auth-result', 'Auth Check Error', error.message, 'error');
+            }
+        }
+        
+        async function testLogin() {
+            try {
+                const response = await fetch(`${API_BASE}/auth.php?action=login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: 'admin',
+                        password: 'admin123'
+                    })
+                });
+                
+                const data = await response.json();
+                showResult('login-result', 'Login Test', data, response.ok ? 'success' : 'error');
+            } catch (error) {
+                showResult('login-result', 'Login Test Error', error.message, 'error');
+            }
+        }
+        
+        async function testRawPost() {
+            try {
+                const formData = new FormData();
+                formData.append('username', 'admin');
+                formData.append('password', 'admin123');
+                
+                const response = await fetch(`${API_BASE}/auth.php?action=login`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                showResult('raw-result', 'Raw POST Test', data, response.ok ? 'success' : 'error');
+            } catch (error) {
+                showResult('raw-result', 'Raw POST Error', error.message, 'error');
+            }
+        }
+        
+        function showResult(elementId, title, data, type) {
+            const element = document.getElementById(elementId);
+            element.className = `result ${type}`;
+            element.innerHTML = `
+                <strong>${title}:</strong>\n
+                ${JSON.stringify(data, null, 2)}
+            `;
+        }
+        
+        // Auto test on load
+        window.onload = function() {
+            checkDatabase();
+        };
+    </script>
+</body>
+</html> 

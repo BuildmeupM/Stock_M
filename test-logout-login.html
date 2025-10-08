@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ทดสอบ Logout/Login & Sidebar</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .test-button:hover {
+            background: #5a6fd8;
+        }
+        .test-button.danger {
+            background: #dc3545;
+        }
+        .test-button.danger:hover {
+            background: #c82333;
+        }
+        .test-button.success {
+            background: #28a745;
+        }
+        .test-button.success:hover {
+            background: #218838;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        .console {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 10px;
+            margin: 10px 0;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .test-section {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .test-section h3 {
+            margin-top: 0;
+            color: #333;
+        }
+        .function-status {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            margin: 2px;
+        }
+        .function-status.available {
+            background: #d4edda;
+            color: #155724;
+        }
+        .function-status.unavailable {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🔧 ทดสอบ Logout/Login & Sidebar Issues</h1>
+        
+        <div id="status"></div>
+        <div id="console" class="console"></div>
+        
+        <div class="test-section">
+            <h3>1. ทดสอบการโหลด Scripts</h3>
+            <button class="test-button" onclick="testScriptLoading()">ทดสอบการโหลด Scripts</button>
+            <button class="test-button" onclick="testFunctionAvailability()">ทดสอบฟังก์ชันที่จำเป็น</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>2. ทดสอบ Authentication</h3>
+            <button class="test-button success" onclick="testLogin()">ทดสอบ Login</button>
+            <button class="test-button danger" onclick="testLogout()">ทดสอบ Logout</button>
+            <button class="test-button" onclick="testLoginLogoutCycle()">ทดสอบ Login/Logout Cycle</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>3. ทดสอบ Sidebar</h3>
+            <button class="test-button" onclick="testSidebarToggle()">ทดสอบ Sidebar Toggle</button>
+            <button class="test-button" onclick="testSidebarReset()">ทดสอบ Sidebar Reset</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>4. ทดสอบฟังก์ชันสินค้า</h3>
+            <button class="test-button" onclick="testProductsFunction()">ทดสอบฟังก์ชันสินค้า</button>
+            <button class="test-button" onclick="testProductsNavigation()">ทดสอบการนำทางสินค้า</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>5. ทดสอบฟังก์ชันรายงาน</h3>
+            <button class="test-button" onclick="testReportsFunction()">ทดสอบฟังก์ชันรายงาน</button>
+            <button class="test-button" onclick="testReportsNavigation()">ทดสอบการนำทางรายงาน</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>6. ทดสอบระบบเต็ม</h3>
+            <button class="test-button success" onclick="testFullSystem()">ทดสอบระบบเต็ม</button>
+            <button class="test-button" onclick="clearConsole()">ล้าง Console</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>สถานะฟังก์ชัน:</h3>
+            <div id="functionStatus"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>ข้อมูล:</h3>
+            <pre id="data"></pre>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        function log(message) {
+            const console = document.getElementById('console');
+            const timestamp = new Date().toLocaleTimeString();
+            console.innerHTML += `[${timestamp}] ${message}\n`;
+            console.scrollTop = console.scrollHeight;
+        }
+
+        function showStatus(message, type = 'info') {
+            const statusDiv = document.getElementById('status');
+            statusDiv.innerHTML = `<div class="status ${type}">${message}</div>`;
+        }
+
+        function updateFunctionStatus() {
+            const functions = [
+                'authManager',
+                'showLoginModal',
+                'performLogin',
+                'performLogout',
+                'initializeAppWithUser',
+                'navigateToPage',
+                'loadProducts',
+                'loadReports',
+                'toggleSidebar',
+                'setupEventListeners',
+                'updateDashboard',
+                'createStockMovementChart'
+            ];
+            
+            const statusDiv = document.getElementById('functionStatus');
+            let statusHTML = '';
+            
+            functions.forEach(funcName => {
+                const isAvailable = typeof window[funcName] !== 'undefined';
+                const statusClass = isAvailable ? 'available' : 'unavailable';
+                const statusText = isAvailable ? '✅ พบ' : '❌ ไม่พบ';
+                statusHTML += `<span class="function-status ${statusClass}">${funcName}: ${statusText}</span> `;
+            });
+            
+            statusDiv.innerHTML = statusHTML;
+        }
+
+        function updateData() {
+            const dataDiv = document.getElementById('data');
+            const data = {
+                'authManager': typeof authManager !== 'undefined',
+                'currentUser': authManager ? authManager.getCurrentUser() : null,
+                'isLoggedIn': authManager ? authManager.isLoggedIn() : false,
+                'products': typeof products !== 'undefined' ? products.length : 'undefined',
+                'stockMovements': typeof stockMovements !== 'undefined' ? stockMovements.length : 'undefined',
+                'localStorage': {
+                    'stockPro_users': localStorage.getItem('stockPro_users') ? 'มีข้อมูล' : 'ไม่มีข้อมูล',
+                    'stockPro_session': localStorage.getItem('stockPro_session') ? 'มีข้อมูล' : 'ไม่มีข้อมูล',
+                    'stockPro_currentUser': localStorage.getItem('stockPro_currentUser') ? 'มีข้อมูล' : 'ไม่มีข้อมูล',
+                    'stockPro_products': localStorage.getItem('stockPro_products') ? 'มีข้อมูล' : 'ไม่มีข้อมูล'
+                }
+            };
+            dataDiv.textContent = JSON.stringify(data, null, 2);
+        }
+
+        function testScriptLoading() {
+            log('=== ทดสอบการโหลด Scripts ===');
+            
+            const scripts = [
+                { name: 'Chart.js', check: () => typeof Chart !== 'undefined' },
+                { name: 'auth.js', check: () => typeof authManager !== 'undefined' },
+                { name: 'app.js', check: () => typeof navigateToPage !== 'undefined' }
+            ];
+            
+            let allLoaded = true;
+            scripts.forEach(script => {
+                const isLoaded = script.check();
+                log(`${isLoaded ? '✅' : '❌'} ${script.name}: ${isLoaded ? 'โหลดแล้ว' : 'ไม่พบ'}`);
+                if (!isLoaded) allLoaded = false;
+            });
+            
+            if (allLoaded) {
+                showStatus('✅ Scripts ทั้งหมดโหลดสำเร็จ', 'success');
+            } else {
+                showStatus('❌ มี Scripts ที่โหลดไม่สำเร็จ', 'error');
+            }
+            
+            updateFunctionStatus();
+            updateData();
+        }
+
+        function testFunctionAvailability() {
+            log('=== ทดสอบฟังก์ชันที่จำเป็น ===');
+            
+            const requiredFunctions = [
+                'authManager',
+                'showLoginModal',
+                'performLogin',
+                'performLogout',
+                'navigateToPage',
+                'loadProducts',
+                'loadReports',
+                'toggleSidebar'
+            ];
+            
+            let allAvailable = true;
+            requiredFunctions.forEach(funcName => {
+                const isAvailable = typeof window[funcName] !== 'undefined';
+                log(`${isAvailable ? '✅' : '❌'} ${funcName}: ${isAvailable ? 'พร้อมใช้งาน' : 'ไม่พบ'}`);
+                if (!isAvailable) allAvailable = false;
+            });
+            
+            if (allAvailable) {
+                showStatus('✅ ฟังก์ชันทั้งหมดพร้อมใช้งาน', 'success');
+            } else {
+                showStatus('❌ มีฟังก์ชันที่ขาดหายไป', 'error');
+            }
+        }
+
+        function testLogin() {
+            log('=== ทดสอบ Login ===');
+            
+            try {
+                if (typeof performLogin !== 'function') {
+                    log('❌ performLogin ไม่พบ');
+                    return;
+                }
+                
+                // Simulate login
+                const loginResult = authManager.login('admin', 'admin123');
+                if (loginResult.success) {
+                    log('✅ Login สำเร็จ');
+                    showStatus('✅ Login สำเร็จ', 'success');
+                    
+                    // Test initialization
+                    if (typeof initializeAppWithUser === 'function') {
+                        initializeAppWithUser();
+                        log('✅ initializeAppWithUser ทำงานได้');
+                    }
+                } else {
+                    log(`❌ Login ล้มเหลว: ${loginResult.error}`);
+                    showStatus(`❌ Login ล้มเหลว: ${loginResult.error}`, 'error');
+                }
+            } catch (error) {
+                log(`❌ Error: ${error.message}`);
+                showStatus(`❌ Error: ${error.message}`, 'error');
+            }
+            
+            updateData();
+        }
+
+        function testLogout() {
+            log('=== ทดสอบ Logout ===');
+            
+            try {
+                if (typeof performLogout !== 'function') {
+                    log('❌ performLogout ไม่พบ');
+                    return;
+                }
+                
+                performLogout();
+                log('✅ Logout ทำงานได้');
+                showStatus('✅ Logout ทำงานได้', 'success');
+                
+            } catch (error) {
+                log(`❌ Error: ${error.message}`);
+                showStatus(`❌ Error: ${error.message}`, 'error');
+            }
+            
+            updateData();
+        }
+
+        function testLoginLogoutCycle() {
+            log('=== ทดสอบ Login/Logout Cycle ===');
+            
+            try {
+                // Step 1: Login
+                log('1. กำลัง Login...');
+                const loginResult = authManager.login('admin', 'admin123');
+                if (!loginResult.success) {
+                    log('❌ Login ล้มเหลว');
+                    return;
+                }
+                log('✅ Login สำเร็จ');
+                
+                // Step 2: Initialize
+                log('2. กำลัง Initialize...');
+                if (typeof initializeAppWithUser === 'function') {
+                    initializeAppWithUser();
+                    log('✅ Initialize สำเร็จ');
+                }
+                
+                // Step 3: Test functions
+                log('3. ทดสอบฟังก์ชัน...');
+                if (typeof loadProducts === 'function') {
+                    loadProducts();
+                    log('✅ loadProducts ทำงานได้');
+                }
+                if (typeof loadReports === 'function') {
+                    loadReports();
+                    log('✅ loadReports ทำงานได้');
+                }
+                
+                // Step 4: Logout
+                log('4. กำลัง Logout...');
+                if (typeof performLogout === 'function') {
+                    performLogout();
+                    log('✅ Logout สำเร็จ');
+                }
+                
+                showStatus('✅ Login/Logout Cycle สำเร็จ', 'success');
+                
+            } catch (error) {
+                log(`❌ Error: ${error.message}`);
+                showStatus(`❌ Error: ${error.message}`, 'error');
+            }
+            
+            updateData();
+        }
+
+        function testSidebarToggle() {
+            log('=== ทดสอบ Sidebar Toggle ===');
+            
+            try {
+                if (typeof toggleSidebar !== 'function') {
+                    log('❌ toggleSidebar ไม่พบ');
+                    return;
+                }
+                
+                toggleSidebar();
+                log('✅ toggleSidebar ทำงานได้');
+                showStatus('✅ Sidebar Toggle ทำงานได้', 'success');
+                
+            } catch (error) {
+                log(`❌ Error: ${error.message}`);
+                showStatus(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        function testSidebarReset() {
+            log('=== ทดสอบ Sidebar Reset ===');
+            
+            try {
+                const sidebar = document.querySelector('.sidebar');
+                const mainContent = document.querySelector('.main-content');
+                
+                if (sidebar) {
+                    sidebar.classList.remove('collapsed');
+                    log('✅ Sidebar reset สำเร็จ');
+                }
+                if (mainContent) {
+                    mainContent.classList.remove('expanded');
+                    log('✅ Main content reset สำเร็จ');
+                }
+                
+                showStatus('✅ Sidebar Reset สำเร็จ', 'success');
+                
+            } catch (error) {
+                log(`❌ Error: ${error.message}`);
+                showStatus(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        function testProductsFunction() {
+            log('=== ทดสอบฟังก์ชันสินค้า ===');
+            
+            try {
+                if (typeof loadProducts !== 'function') {
+                    log('❌ loadProducts ไม่พบ');
+                    return;
+                }
+                
+                loadProducts();
+                log('✅ loadProducts ทำงานได้');
+                showStatus('✅ ฟังก์ชันสินค้าทำงานได้', 'success');
+                
+            } catch (error) {
+                log(`❌ Error: ${error.message}`);
+                showStatus(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        function testProductsNavigation() {
+            log('=== ทดสอบการนำทางสินค้า ===');
+            
+            try {
+                if (typeof navigateToPage !== 'function') {
+                    log('❌ navigateToPage ไม่พบ');
+                    return;
+                }
+                
+                navigateToPage('products');
+                log('✅ navigateToPage สำหรับ products ทำงานได้');
+                showStatus('✅ การนำทางสินค้าทำงานได้', 'success');
+                
+            } catch (error) {
+                log(`❌ Error: ${error.message}`);
+                showStatus(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        function testReportsFunction() {
+            log('=== ทดสอบฟังก์ชันรายงาน ===');
+            
+            try {
+                if (typeof loadReports !== 'function') {
+                    log('❌ loadReports ไม่พบ');
+                    return;
+                }
+                
+                loadReports();
+                log('✅ loadReports ทำงานได้');
+                showStatus('✅ ฟังก์ชันรายงานทำงานได้', 'success');
+                
+            } catch (error) {
+                log(`❌ Error: ${error.message}`);
+                showStatus(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        function testReportsNavigation() {
+            log('=== ทดสอบการนำทางรายงาน ===');
+            
+            try {
+                if (typeof navigateToPage !== 'function') {
+                    log('❌ navigateToPage ไม่พบ');
+                    return;
+                }
+                
+                navigateToPage('reports');
+                log('✅ navigateToPage สำหรับ reports ทำงานได้');
+                showStatus('✅ การนำทางรายงานทำงานได้', 'success');
+                
+            } catch (error) {
+                log(`❌ Error: ${error.message}`);
+                showStatus(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        function testFullSystem() {
+            log('=== ทดสอบระบบเต็ม ===');
+            
+            try {
+                showStatus('🔄 กำลังทดสอบระบบเต็ม...', 'info');
+                
+                // Test all components
+                testScriptLoading();
+                testFunctionAvailability();
+                testLoginLogoutCycle();
+                testSidebarToggle();
+                testProductsFunction();
+                testReportsFunction();
+                
+                showStatus('✅ การทดสอบระบบเต็มเสร็จสิ้น', 'success');
+                
+            } catch (error) {
+                log(`❌ Error: ${error.message}`);
+                showStatus(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        function clearConsole() {
+            document.getElementById('console').innerHTML = '';
+        }
+
+        // Auto test on load
+        window.addEventListener('load', function() {
+            log('=== หน้าโหลดเสร็จ ===');
+            setTimeout(() => {
+                updateFunctionStatus();
+                updateData();
+                testScriptLoading();
+            }, 1000);
+        });
+    </script>
+</body>
+</html> 
